@@ -948,7 +948,7 @@ nav{ background:var(--nav-bg); backdrop-filter:blur(20px) saturate(1.6); }
   animation:raysspin 160s linear infinite;
 }
 @keyframes raysspin{ to{ transform:rotate(360deg); } }
-.hero-wings{ position:absolute; left:50%; top:47%; width:min(1180px,98vw); transform:translate(-50%,-50%); opacity:.5; filter:drop-shadow(0 0 40px var(--gold-glow)); }
+.hero-wings{ position:absolute; left:50%; top:47%; width:min(1180px,98vw); transform:translate(-50%,-50%); opacity:.36; filter:drop-shadow(0 0 40px var(--gold-glow)); }
 .hero-wings svg{ width:100%; height:auto; display:block; }
 .cl{ position:absolute; bottom:-70px; width:46vw; height:200px; border-radius:50%; filter:blur(28px); background:radial-gradient(ellipse, rgba(255,255,255,.22), transparent 70%); animation:cloudsway 16s ease-in-out infinite alternate; }
 .cl.c1{ left:-10vw; } .cl.c2{ left:28vw; animation-delay:-6s; opacity:.8; } .cl.c3{ right:-10vw; animation-delay:-11s; }
@@ -1039,12 +1039,12 @@ footer{ background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg
 
 /* ── Cursor: alas de ángel ── */
 #wing-cursor{
-  position:fixed; left:0; top:0; z-index:99999; pointer-events:none; display:none; width:76px; height:48px; margin:-24px 0 0 -38px; will-change:transform;
+  position:fixed; left:0; top:0; z-index:99999; pointer-events:none; display:none; width:128px; height:80px; margin:-40px 0 0 -64px; will-change:transform;
   filter:drop-shadow(0 2px 5px rgba(0,0,0,.45)) drop-shadow(0 0 10px var(--gold-glow));
 }
 #wing-cursor svg{ width:100%; height:100%; overflow:visible; }
 body.wings-on #wing-cursor{ display:block; }
-.feather-fall{ position:fixed; z-index:99998; pointer-events:none; width:13px; height:13px; margin:-6px; background:var(--feather) center/contain no-repeat; animation:ffall 1.5s ease-out forwards; }
+.feather-fall{ position:fixed; z-index:99998; pointer-events:none; width:17px; height:17px; margin:-8px; background:var(--feather) center/contain no-repeat; animation:ffall 1.5s ease-out forwards; }
 @keyframes ffall{ to{ transform:translate(var(--dx,0),var(--dy,70px)) rotate(var(--r,120deg)); opacity:0; } }
 @media (pointer:coarse){ .cursor-toggle{ display:none; } }
 @media (prefers-reduced-motion:reduce){ .rays,.cl,.hero h1::before,.hero-content::before,.hero-content::after,.cta-badge,.feather-fall{ animation:none; } }
@@ -1057,6 +1057,177 @@ body.wings-on #wing-cursor{ display:block; }
   .nav-links{ background:var(--bg-card); backdrop-filter:none; border-radius:0 0 18px 18px; }
   .artist-chart-grid{ background:none !important; }
 }
+
+/* ═══════════ UNIVERSE · FASE 2 (menús, Explore, Leaderboard, News, Guides) ═══════════ */
+nav{ padding:0 1.6rem; gap:1rem; }
+.nav-links a, .nav-dd-btn{ padding:.5rem .85rem; font-size:.7rem; }
+.nav-dd{ position:relative; display:flex; }
+.nav-dd-btn{
+  display:flex; align-items:center; gap:.35rem; background:none; border:1px solid transparent; border-radius:999px;
+  color:var(--cream-dim); font:500 .7rem 'Inter',sans-serif; letter-spacing:.2px; cursor:pointer; white-space:nowrap; transition:.2s;
+}
+.nav-dd-btn .car{ font-size:.6rem; opacity:.7; transition:transform .2s; }
+.nav-dd-btn:hover,.nav-dd.open .nav-dd-btn{ color:var(--cream); background:var(--gold-subtle); }
+.nav-dd.open .car{ transform:rotate(180deg); }
+.nav-dd-btn.active{
+  color:var(--cream);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 24%,transparent),color-mix(in srgb,var(--accent2) 22%,transparent));
+  box-shadow:0 0 0 1px var(--border-hi) inset, 0 0 22px var(--gold-glow);
+}
+.nav-dd-menu{
+  display:none; position:absolute; left:0; top:calc(100% + 10px); min-width:200px; padding:.4rem; z-index:300;
+  background:var(--bg-card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow);
+}
+.nav-dd-menu::before{ content:''; position:absolute; left:0; right:0; top:-12px; height:12px; }
+.nav-dd.open .nav-dd-menu, .nav-dd:hover .nav-dd-menu{ display:block; }
+.nav-dd-menu button{
+  display:block; width:100%; text-align:left; background:none; border:none; border-radius:10px; cursor:pointer;
+  color:var(--cream-dim); font:500 .78rem 'Inter',sans-serif; padding:.6rem .85rem; transition:.15s;
+}
+.nav-dd-menu button:hover{ background:var(--gold-subtle); color:var(--cream); }
+.nav-links a.live::before{ content:''; width:6px; height:6px; border-radius:50%; background:#ef4444; box-shadow:0 0 8px #ef4444; animation:twinkle 2s infinite; }
+
+/* ── bloques comunes ── */
+.ex{ max-width:1120px; margin:0 auto; padding:5rem 2rem 1rem; scroll-margin-top:70px; }
+.ex.head{ padding-top:3.5rem; }
+.ex-eyebrow{ font-size:.66rem; letter-spacing:.3em; color:var(--gold); font-weight:600; text-transform:uppercase; }
+.ex h2{ font-family:'Space Grotesk',sans-serif; font-size:clamp(2rem,4.6vw,3.2rem); line-height:1.06; letter-spacing:-.025em; margin:.7rem 0 .9rem; color:var(--cream); text-shadow:0 0 36px var(--gold-glow); max-width:680px; }
+.ex-lead{ max-width:560px; color:var(--cream-dim); font-size:.95rem; line-height:1.7; }
+.mut{ color:var(--cream-muted); font-size:.68rem; }
+.ex-split{ display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center; margin-top:3rem; }
+u{ text-decoration:none; }
+.crumb{ font-size:.75rem; color:var(--cream-muted); margin-bottom:1.2rem; } .crumb a{ color:var(--cream-dim); text-decoration:underline; cursor:pointer; }
+
+/* ── Guías ── */
+.acc-list{ margin-top:2rem; max-width:760px; } .acc{ border:1px solid var(--border); border-radius:16px; margin-bottom:.7rem; background:var(--glass); overflow:hidden; transition:.25s; }
+.acc button{ width:100%; display:flex; justify-content:space-between; align-items:center; padding:1.05rem 1.3rem; background:none; border:none; cursor:pointer; color:var(--cream); font:600 .9rem 'Inter',sans-serif; text-align:left; }
+.acc button i{ font-style:normal; color:var(--gold); transition:transform .25s; } .acc-b{ max-height:0; overflow:hidden; transition:max-height .35s ease; } .acc-b p{ padding:0 1.3rem 1.2rem; color:var(--cream-dim); font-size:.83rem; line-height:1.7; }
+.acc.open{ border-color:var(--border-hi); } .acc.open .acc-b{ max-height:320px; } .acc.open button i{ transform:rotate(45deg); }
+
+/* ── Responsive: menú hamburguesa desde 1100px ── */
+@media (max-width:1100px){
+  .nav-links{ display:none; flex-direction:column; align-items:stretch; position:absolute; top:var(--nav-h); left:0; right:0; max-height:80vh; overflow:auto;
+    padding:.8rem; gap:.3rem; background:var(--bg-card); backdrop-filter:none; border-radius:0 0 18px 18px; box-shadow:var(--shadow); }
+  .nav-links.open{ display:flex; }
+  .nav-mobile-btn{ display:block !important; }
+  .nav-dd{ flex-direction:column; } .nav-dd-btn{ width:100%; justify-content:space-between; }
+  .nav-dd-menu{ position:static; display:none; box-shadow:none; border:none; background:transparent; padding:0 0 0 1rem; min-width:0; }
+  .nav-dd.open .nav-dd-menu{ display:block; } .nav-dd:hover .nav-dd-menu{ display:none; } .nav-dd.open:hover .nav-dd-menu{ display:block; }
+}
+@media (max-width:900px){
+  .ex-split,.battle-wrap{ grid-template-columns:1fr; gap:2rem; } .ev-grid{ grid-template-columns:1fr; } .feat-list{ grid-template-columns:1fr; }
+  .news-card{ grid-template-columns:1fr; } .nc-th{ min-height:90px; } .lb-pod{ grid-template-columns:1fr; } .lb-pod .p1{ transform:none; }
+  .plc,.plc.mid{ width:100%; max-width:320px; transform:none !important; } .battle{ height:380px; }
+  .ex{ padding:3.5rem 1.2rem .5rem; }
+}
+@media (prefers-reduced-motion:reduce){ .wave i,.cm{ animation:none; } }
+
+/* ── Ajustes finos ── */
+.nav-dd.suppress:not(.open) .nav-dd-menu{ display:none !important; }
+.ex .tabs{ margin-top:1.6rem; }
+.cursor-toggle{ white-space:nowrap; } .cursor-toggle .lbl i{ font-style:normal; }
+.nav-right{ gap:.5rem; } .lang-btn,.theme-btn{ padding:.4rem .75rem; }
+.nav-links a,.nav-dd-btn{ padding:.5rem .72rem; }
+@media (max-width:1500px) and (min-width:1101px){ .cursor-toggle .lbl i{ display:none; } .nav-links .nav-ico{ display:none; } }
+
+/* paneles oscuros de maqueta: texto claro también en el tema White */
+.evp.mid,.evplat{ --cream:#ffffff; --cream-dim:#cfc9ec; --cream-muted:#9a93c0; }
+[data-theme="white"] .ev-tags .t1{ color:#6d28d9; } [data-theme="white"] .ev-tags .t2{ color:#b91c1c; } [data-theme="white"] .ev-tags .t4{ color:#be123c; }
+[data-theme="white"] .evp-h em,[data-theme="white"] .evtabs{ background:rgba(0,0,0,.06); }
+
+/* ═════════ HEAVEN · componentes propios ═════════ */
+.lb-row{ display:flex; align-items:center; gap:.9rem; padding:.8rem 1rem; margin-bottom:.6rem; border-radius:14px; background:var(--glass); border:1px solid var(--border); font-size:.8rem; }
+.lb-row .rk{ width:26px; font-weight:700; color:var(--cream); } .lb-row .nm{ flex:1; color:var(--cream); } .lb-row em{ font-style:normal; color:var(--cream-dim); font-size:.75rem; }
+.lb-row .av{ width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:.78rem; color:#fff; flex:none; } .lb-row .ct{ font-size:.62rem; color:var(--cream-muted); }
+.lb-row.top1{ border-color:rgba(246,213,142,.45); } .lb-row.top1 .rk{ color:var(--gold); }
+
+/* Alas que crecen */
+.wingbox{ text-align:center; } #wgSvg svg{ width:100%; max-width:480px; height:auto; filter:drop-shadow(0 0 30px var(--gold-glow)); }
+.wg-stat{ margin:.4rem 0 1rem; font-size:.9rem; color:var(--cream-dim); } .wg-stat b{ font:700 2rem 'Space Grotesk',sans-serif; color:var(--gold-light); } .wg-stat strong{ color:var(--gold); font-family:'Space Grotesk',sans-serif; }
+#wgRange{ width:min(360px,90%); accent-color:var(--gold); margin-bottom:.4rem; }
+.wingbox small{ display:block; }
+
+/* Nubes de playlists */
+.cl-tools{ display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin:2rem 0 1.4rem; } .cl-tools .input{ max-width:300px; border-radius:999px; padding:.65rem 1.2rem; } .cl-tools .tabs{ margin:0 !important; }
+.cl-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:1.2rem; min-height:120px; }
+.cloud-card{ position:relative; padding:1.6rem 1.5rem 1.3rem; background:var(--glass); backdrop-filter:blur(14px); border:1px solid var(--border); border-radius:46% 54% 50% 50% / 38% 42% 58% 62%; transition:.3s; animation:cloudbob 7s ease-in-out infinite alternate; }
+.cloud-card:nth-child(even){ animation-delay:-3s; border-radius:54% 46% 52% 48% / 44% 36% 64% 56%; }
+@keyframes cloudbob{ to{ transform:translateY(-8px); } }
+.cloud-card:hover{ border-color:var(--border-hi); box-shadow:0 18px 50px -14px var(--gold-glow); }
+.cloud-card .cc-t{ font-size:.52rem; letter-spacing:.14em; font-weight:700; color:var(--gold); } .cloud-card h5{ font:600 1rem 'Space Grotesk',sans-serif; color:var(--cream); margin:.5rem 0 .2rem; }
+.cloud-card small{ display:block; color:var(--cream-dim); font-size:.7rem; } .cloud-card button{ margin-top:.8rem; padding:.35rem 1rem; border-radius:99px; border:1px solid var(--border-hi); background:var(--gold-subtle); color:var(--gold-light); font:600 .65rem 'Inter',sans-serif; cursor:pointer; }
+
+/* Ascenso de países */
+.climb{ position:relative; margin-top:2.5rem; padding:2.2rem 1.5rem 1rem; border:1px solid var(--border); border-radius:26px; background:var(--glass); backdrop-filter:blur(14px); }
+.climb::before{ content:''; position:absolute; left:0; right:0; top:0; height:90px; border-radius:26px 26px 0 0; background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 18%,transparent),transparent); pointer-events:none; }
+.gate{ position:absolute; top:.7rem; right:2.2rem; font-size:.62rem; letter-spacing:.14em; color:var(--gold); font-weight:700; } .gate::after{ content:''; position:absolute; top:1.6rem; right:.3rem; width:0; height:calc(100% + 330px); border-right:2px dashed color-mix(in srgb,var(--gold) 55%,transparent); }
+.cb-rows{ position:relative; height:290px; margin-right:3.6rem; }
+.cb-row{ position:absolute; left:0; right:0; height:46px; transition:top .9s cubic-bezier(.4,.1,.2,1); display:flex; align-items:center; gap:.8rem; }
+.cb-row .fg{ width:34px; height:24px; border-radius:6px; overflow:hidden; display:grid; place-items:center; font-size:.6rem; font-weight:700; color:var(--cream); border:1px solid var(--border); background:var(--bg-raised); flex:none; } .cb-row .fg img{ width:100%; height:100%; object-fit:cover; }
+.cb-row .nm{ width:96px; font-size:.78rem; color:var(--cream); flex:none; } .cb-track{ position:relative; flex:1; height:12px; border-radius:99px; background:rgba(255,255,255,.07); }
+.cb-fill{ height:100%; border-radius:99px; background:linear-gradient(90deg,color-mix(in srgb,var(--accent2) 70%,transparent),var(--gold)); transition:width .9s; }
+.cb-halo{ position:absolute; top:50%; width:22px; height:9px; margin:-4.5px 0 0 -11px; border-radius:50%; border:2.5px solid var(--gold-light); box-shadow:0 0 12px var(--gold); transition:left .9s; }
+.cb-row em{ font-style:normal; width:62px; text-align:right; font-size:.7rem; color:var(--cream-dim); flex:none; }
+
+/* Muro de plumas */
+.wall-grid{ display:grid; grid-template-columns:.8fr 1.4fr; gap:1.5rem; margin-top:2.4rem; align-items:stretch; }
+.cd{ position:relative; overflow:hidden; padding:2rem 1.4rem; border-radius:26px; border:1px solid var(--border); background:var(--glass); backdrop-filter:blur(14px); text-align:center; display:flex; flex-direction:column; justify-content:center; gap:1.2rem; }
+.cd-t{ font-size:.62rem; letter-spacing:.2em; color:var(--gold); font-weight:700; text-transform:uppercase; position:relative; }
+.cd-boxes{ display:grid; grid-template-columns:repeat(4,1fr); gap:.5rem; position:relative; } .cd-boxes div{ padding:.7rem .2rem; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid var(--border); }
+.cd-boxes b{ display:block; font:700 1.7rem 'Space Grotesk',sans-serif; color:var(--gold-light); } .cd-boxes small{ font-size:.55rem; color:var(--cream-muted); letter-spacing:.1em; text-transform:uppercase; }
+.cd-halo{ position:absolute; left:50%; top:-26px; width:200px; height:60px; margin-left:-100px; border-radius:50%; border:4px solid var(--gold-light); opacity:.35; box-shadow:0 0 30px var(--gold); }
+.sky{ position:relative; min-height:420px; border-radius:26px; overflow:hidden; border:1px solid var(--border); background:linear-gradient(180deg,color-mix(in srgb,var(--accent2) 14%,var(--bg-card)),var(--bg-card) 70%); }
+#skyWishes{ position:absolute; inset:0 0 70px; overflow:hidden; }
+.wish{ position:absolute; bottom:-40px; max-width:78%; padding:.45rem .95rem .45rem 2rem; border-radius:99px; background:var(--glass); border:1px solid var(--border); font-size:.74rem; color:var(--cream); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; animation:wishup linear forwards; backdrop-filter:blur(8px); }
+.wish::before{ content:''; position:absolute; left:.6rem; top:50%; width:14px; height:14px; margin-top:-7px; background:var(--feather) center/contain no-repeat; }
+.wish.mine{ border-color:var(--border-hi); color:var(--gold-light); box-shadow:0 0 18px var(--gold-glow); }
+@keyframes wishup{ 0%{ transform:translateY(0); opacity:0; } 8%{ opacity:1; } 82%{ opacity:1; } 100%{ transform:translateY(-360px) translateX(24px); opacity:0; } }
+.wish-in{ position:absolute; left:0; right:0; bottom:0; display:flex; gap:.6rem; padding:.9rem; background:linear-gradient(180deg,transparent,rgba(0,0,0,.25)); } .wish-in .input{ border-radius:999px; padding:.65rem 1.1rem; } .wish-in .btn{ white-space:nowrap; padding:.6rem 1.3rem; font-size:.72rem; }
+
+/* Insignias */
+.bd-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:1rem; margin-top:2.4rem; }
+.bd{ text-align:center; padding:1.6rem 1rem 1.2rem; border-radius:24px; background:var(--glass); border:1px solid var(--border); backdrop-filter:blur(14px); transition:.3s; }
+.bd .bi{ position:relative; width:64px; height:64px; margin:0 auto 1rem; border-radius:50%; display:grid; place-items:center; font-size:1.7rem; background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--gold) 40%,transparent),color-mix(in srgb,var(--gold) 8%,transparent)); border:2px solid var(--gold); box-shadow:0 0 24px var(--gold-glow); }
+.bd .bi::before{ content:''; position:absolute; top:-12px; left:50%; width:34px; height:12px; margin-left:-17px; border-radius:50%; border:2.5px solid var(--gold-light); box-shadow:0 0 10px var(--gold); }
+.bd h5{ font:600 .92rem 'Space Grotesk',sans-serif; color:var(--cream); } .bd p{ font-size:.72rem; color:var(--cream-dim); margin:.3rem 0 .7rem; line-height:1.5; } .bd u{ font-size:.5rem; letter-spacing:.14em; font-weight:700; padding:.2rem .6rem; border-radius:99px; color:var(--gold); border:1px solid var(--border-hi); }
+.bd.off{ opacity:.55; } .bd.off .bi{ filter:grayscale(1); box-shadow:none; border-color:var(--border); border-style:dashed; } .bd.off .bi::before{ border-color:var(--border); box-shadow:none; } .bd.off u{ color:var(--cream-muted); border-color:var(--border); } .bd:hover{ transform:translateY(-4px); opacity:1; }
+
+/* Tarjeta angelical */
+.acard-wrap{ display:flex; justify-content:center; }
+.acard{ --cc:#f6d58e; position:relative; width:320px; padding:3.2rem 1.4rem 1.2rem; text-align:center; border-radius:28px; color:#fff; overflow:hidden; border:2px solid var(--cc);
+  background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--cc) 30%,#0a0f28),#0a0f28 70%); box-shadow:0 0 60px -10px var(--cc); transition:.35s; }
+.ac-wings{ position:absolute; left:50%; top:.2rem; width:560px; margin-left:-280px; opacity:.28; pointer-events:none; } .ac-wings svg{ width:100%; height:auto; }
+.ac-halo{ position:absolute; left:50%; top:1.1rem; width:96px; height:30px; margin-left:-48px; border-radius:50%; border:4px solid var(--cc); box-shadow:0 0 22px var(--cc); }
+.ac-av{ position:relative; width:84px; height:84px; margin:.7rem auto .8rem; border-radius:50%; display:grid; place-items:center; font:700 2rem 'Space Grotesk',sans-serif; background:#0a0f28; border:3px solid var(--cc); box-shadow:0 0 24px -4px var(--cc); }
+.ac-nm{ position:relative; font:700 1.35rem 'Space Grotesk',sans-serif; color:var(--cc); } .ac-lv{ position:relative; font-size:.6rem; letter-spacing:.16em; color:#9ca3af; margin:.3rem 0 1.2rem; } .ac-lv b{ color:#fff; }
+.ac-row{ position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; } .ac-row div{ padding:.7rem .2rem; border-radius:14px; background:rgba(255,255,255,.06); } .ac-row b{ display:block; font:700 1.25rem 'Space Grotesk',sans-serif; } .ac-row small{ font-size:.46rem; letter-spacing:.14em; color:#9ca3af; }
+.ac-ft{ position:relative; margin-top:1.2rem; padding:.5rem; border:1px solid color-mix(in srgb,var(--cc) 55%,transparent); border-radius:99px; font-size:.5rem; letter-spacing:.14em; }
+.ac-ctl label{ display:block; margin:1.2rem 0 .5rem; font-size:.7rem; letter-spacing:.12em; color:var(--cream-dim); text-transform:uppercase; } .ac-ctl label:first-child{ margin-top:0; } .ac-ctl .input{ max-width:280px; }
+.sw8{ display:flex; gap:.6rem; margin:.4rem 0 1rem; } .sw8 button{ width:24px; height:24px; border-radius:50%; border:2px solid transparent; cursor:pointer; background:var(--sc); } .sw8 button.on{ border-color:#fff; box-shadow:0 0 14px var(--sc); }
+.sh-btn{ margin:.6rem 0 .7rem; padding:.85rem 2rem !important; } .ac-ctl small{ display:block; }
+
+/* Halos: podio con aureola */
+.lb-big{ margin-top:1.6rem; } .lb-big .lb-row{ padding:.95rem 1.2rem; font-size:.88rem; }
+.lb-pod{ display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin:1.5rem 0 1.5rem; } .lb-pod>div{ text-align:center; padding:2rem 1rem 1.4rem; border-radius:26px; background:var(--glass); border:1px solid var(--border); }
+.lb-pod .p1{ border-color:rgba(246,213,142,.5); box-shadow:0 0 44px -12px var(--gold); transform:translateY(-8px); }
+.lb-pod .av{ position:relative; width:54px; height:54px; margin:0 auto .8rem; border-radius:50%; display:grid; place-items:center; font-weight:700; color:#fff; font-size:1.1rem; }
+.lb-pod .av::before{ content:''; position:absolute; top:-13px; left:50%; width:36px; height:12px; margin-left:-18px; border-radius:50%; border:2.5px solid var(--gold-light); box-shadow:0 0 10px var(--gold); }
+.lb-pod b{ display:block; color:var(--cream); } .lb-pod small{ color:var(--cream-muted); } .lb-pod em{ display:block; font-style:normal; margin-top:.4rem; color:var(--gold); font-weight:700; }
+
+/* Noticias: línea de tiempo */
+.tl{ position:relative; margin-top:2rem; padding-left:2.2rem; max-width:780px; } .tl::before{ content:''; position:absolute; left:.55rem; top:.4rem; bottom:.4rem; width:2px; background:linear-gradient(180deg,var(--gold),transparent); }
+.tl-item{ position:relative; margin-bottom:1.3rem; } .tl-dot{ position:absolute; left:-2.2rem; top:1.2rem; width:14px; height:14px; border-radius:50%; background:var(--bg); border:2px solid var(--gold); box-shadow:0 0 12px var(--gold); }
+.tl-card{ padding:1.3rem 1.5rem; border-radius:20px 20px 20px 6px; background:var(--glass); border:1px solid var(--border); backdrop-filter:blur(14px); transition:.25s; } .tl-card:hover{ border-color:var(--border-hi); transform:translateX(4px); }
+.nc-meta{ display:flex; align-items:center; gap:.8rem; font-size:.72rem; color:var(--cream-dim); }
+.nc-badge{ font-size:.58rem; font-weight:800; letter-spacing:.08em; padding:.3rem .8rem; border-radius:99px; color:#1a1405; background:linear-gradient(135deg,var(--gold),var(--accent2)); } .nc-badge.update{ background:linear-gradient(135deg,#c4b5fd,#9ecbff); } .nc-badge.event{ background:linear-gradient(135deg,#fbbf24,#fb7185); } .nc-badge.news{ background:linear-gradient(135deg,#9ecbff,#7dd3fc); }
+.tl-card h3{ font-size:1.1rem; color:var(--cream); margin:.7rem 0 .4rem; } .tl-card p{ font-size:.82rem; color:var(--cream-dim); line-height:1.6; }
+
+@media (max-width:900px){
+  .wall-grid{ grid-template-columns:1fr; } .cb-row .nm{ width:70px; } .cb-rows{ margin-right:2.6rem; } .lb-pod{ grid-template-columns:1fr; } .lb-pod .p1{ transform:none; } .sky{ min-height:380px; }
+}
+
+.feat-list{ display:grid; grid-template-columns:1fr 1fr; gap:1.8rem 2rem; } .fl{ border-left:1px solid var(--border-hi); padding-left:1rem; }
+.fl h4{ font-size:.85rem; color:var(--cream); margin-bottom:.35rem; } .fl p{ font-size:.78rem; color:var(--cream-dim); line-height:1.6; }
 </style>
 <script>try{var __t=localStorage.getItem("EVANchartsTeam_theme")||"heaven";if(__t==="universe")__t="heaven";if(__t!=="black")document.documentElement.setAttribute("data-theme",__t);}catch(e){}</script>
 <body>
@@ -1070,6 +1241,28 @@ body.wings-on #wing-cursor{ display:block; }
     <a onclick="showPage('apple',this)"><span class="nav-ico">🍎</span>Apple Music</a>
     <a onclick="showPage('youtube',this)"><span class="nav-ico">▶</span>YouTube</a>
     <a onclick="showPage('charts',this)"><span class="nav-ico">📊</span>Charts</a>
+    <div class="nav-dd"><button class="nav-dd-btn" type="button" data-page="heaven" onclick="toggleDD(this,event)"><span data-lang="nav_heaven">Heaven</span><b class="car">▾</b></button>
+      <div class="nav-dd-menu">
+        <button type="button" onclick="goSection('home','home-feat')" data-lang="dd_features">Features</button>
+        <button type="button" onclick="goSection('heaven','hv-wings')" data-lang="dd_wings">Wings</button>
+        <button type="button" onclick="goSection('heaven','hv-clouds')" data-lang="dd_clouds">Clouds</button>
+        <button type="button" onclick="goSection('heaven','hv-climb')" data-lang="dd_climb">Country climb</button>
+        <button type="button" onclick="goSection('heaven','hv-wall')" data-lang="dd_wall">Feather wall</button>
+        <button type="button" onclick="goSection('heaven','hv-badges')" data-lang="dd_badges">Badges</button>
+        <button type="button" onclick="goSection('heaven','hv-card')" data-lang="dd_card">Angel card</button>
+      </div></div>
+    <a class="live" onclick="showPage('leaderboard',this)"><span data-lang="nav_halos">Halos</span></a>
+    <a onclick="showPage('news',this)"><span data-lang="nav_news">News</span></a>
+    <div class="nav-dd"><button class="nav-dd-btn" type="button" data-page="guides" onclick="toggleDD(this,event)"><span data-lang="nav_guides">Guides</span><b class="car">▾</b></button>
+      <div class="nav-dd-menu">
+        <button type="button" onclick="openGuide(null)" data-lang="dd_allguides">All guides</button>
+        <button type="button" onclick="openGuide('g-start')" data-lang="dd_start">Getting started</button>
+        <button type="button" onclick="openGuide('g-spotify')">Spotify</button>
+        <button type="button" onclick="openGuide('g-apple')">Apple Music</button>
+        <button type="button" onclick="openGuide('g-youtube')">YouTube</button>
+        <button type="button" onclick="openGuide('g-lbs')" data-lang="dd_lbs">Leaderboards</button>
+        <button type="button" onclick="openGuide('g-fair')" data-lang="dd_fair">Fair play</button>
+      </div></div>
   </div>
   <div class="nav-right">
     <button class="cursor-toggle" id="cursorToggle" type="button" onclick="toggleWings()" title="Angel wings cursor"><span class="sw"><i></i></span><span class="lbl"><b class="fi"></b><i>Wings</i></span></button>
@@ -1711,6 +1904,119 @@ body.wings-on #wing-cursor{ display:block; }
       </div>
     </div>
   </div>
+</div>
+
+
+<!-- ═════════ HEAVEN ═════════ -->
+<div id="heaven" class="page">
+  <section class="ex" id="hv-wings">
+    <div class="ex-eyebrow" data-lang="wg_eyebrow">RISE TOGETHER</div><h2 data-lang="wg_title">Every stream grows a feather.</h2><p class="ex-lead" data-lang="wg_lead">Stream on any platform and watch your wings fill in. Each 1,000 streams earns a feather, and every level brings you closer to Heaven.</p>
+    <div class="ex-split">
+      <div class="wingbox">
+        <div id="wgSvg"></div>
+        <div class="wg-stat"><b id="wgN">7</b> <span data-lang="wg_feathers">feathers</span> · <span data-lang="wg_level">level</span> <strong id="wgLv">Cherub</strong></div>
+        <input type="range" id="wgRange" min="0" max="24000" step="500" value="7000" aria-label="streams">
+        <small class="mut" data-lang="wg_try">Try it: drag to simulate your streams (demo)</small>
+      </div>
+      <div class="feat-list">
+        <div class="fl"><h4 data-lang="wg_f1_t">Feather count</h4><p data-lang="wg_f1_d">Your own streams across every platform, turned into feathers.</p></div>
+        <div class="fl"><h4 data-lang="wg_f2_t">Choir ranks</h4><p data-lang="wg_f2_d">Compare how each streaming service is doing.</p></div>
+        <div class="fl"><h4 data-lang="wg_f3_t">Sky ranking</h4><p data-lang="wg_f3_d">See where you fly among EVERS around the world.</p></div>
+        <div class="fl"><h4 data-lang="wg_f4_t">Daily flight</h4><p data-lang="wg_f4_d">Stream every day to keep your wings glowing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ex" id="hv-clouds">
+    <div class="ex-eyebrow" data-lang="cl_eyebrow">DRIFT THROUGH THE SKY</div><h2 data-lang="cl_title">Find your cloud.</h2><p class="ex-lead" data-lang="cl_lead">Browse official playlists, fan-made mixes and goal playlists from EVERS everywhere. Search by name and keep your favourites close.</p>
+    <div class="cl-tools">
+      <input id="clQ" class="input" type="search" data-ph="cl_search" placeholder="Search playlists…" autocomplete="off">
+      <div class="tabs" id="cl-tabs">
+        <button class="tab active" type="button" data-f="all" onclick="clFilter(this)" data-lang="cl_all">All</button>
+        <button class="tab" type="button" data-f="official" onclick="clFilter(this)" data-lang="cl_off">Official</button>
+        <button class="tab" type="button" data-f="fan" onclick="clFilter(this)" data-lang="cl_fan">Fan-made</button>
+        <button class="tab" type="button" data-f="goal" onclick="clFilter(this)" data-lang="cl_goal">Goal</button>
+      </div>
+    </div>
+    <div class="cl-grid" id="clGrid"></div>
+    <small class="mut"><u data-lang="demo">DEMO</u></small>
+  </section>
+
+  <section class="ex" id="hv-climb">
+    <div class="ex-eyebrow" data-lang="cb_eyebrow">ONE SKY. MANY FLAGS.</div><h2 data-lang="cb_title">Climb to Heaven's Gate, together.</h2><p class="ex-lead" data-lang="cb_lead">Countries rise side by side toward a shared streaming goal. It's a friendly climb: every country lifts the whole fandom.</p>
+    <div class="climb"><div class="gate"><span data-lang="cb_gate">Heaven's Gate · 1M</span></div><div class="cb-rows" id="cbRows"></div></div>
+    <small class="mut" data-lang="bt_note">Demo values. Live rankings will appear once Country Battles begin.</small>
+  </section>
+
+  <section class="ex" id="hv-wall">
+    <div class="ex-eyebrow" data-lang="wl_eyebrow">LEAVE A FEATHER</div><h2 data-lang="wl_title">Write a wish for EVAN.</h2><p class="ex-lead" data-lang="wl_lead">Type a short message and watch it float up to the sky as a feather. In this demo, wishes stay on your device.</p>
+    <div class="wall-grid">
+      <div class="cd"><div class="cd-t" data-lang="wl_next">Next gathering · demo</div>
+        <div class="cd-boxes"><div><b id="cdD">00</b><small data-lang="wl_d">days</small></div><div><b id="cdH">00</b><small data-lang="wl_h">hours</small></div><div><b id="cdM">00</b><small data-lang="wl_m">min</small></div><div><b id="cdS">00</b><small data-lang="wl_s">sec</small></div></div>
+        <div class="cd-halo"></div></div>
+      <div class="sky"><div id="skyWishes"></div>
+        <div class="wish-in"><input id="wlIn" class="input" maxlength="60" data-ph="wl_ph" placeholder="Your wish for EVAN…" autocomplete="off"><button class="btn" id="wlBtn" type="button" onclick="sendWish()" data-lang="wl_send">Send a feather</button></div></div>
+    </div>
+  </section>
+
+  <section class="ex" id="hv-badges">
+    <div class="ex-eyebrow" data-lang="bd_eyebrow">COLLECT YOUR HALOS</div><h2 data-lang="bd_title">Badges worth shining for.</h2><p class="ex-lead" data-lang="bd_lead">Earn badges as you stream, join goals and keep your daily flight going. The unlocked and locked badges below are examples.</p>
+    <div class="bd-grid" id="bdGrid"></div>
+  </section>
+
+  <section class="ex" id="hv-card">
+    <div class="ex-eyebrow" data-lang="ac_eyebrow">SHOW YOUR WINGS</div><h2 data-lang="ac_title">Your wings. Your card.</h2><p class="ex-lead" data-lang="ac_lead">Make an Angel Card with your name, your wings and your colour, ready to share with the whole fandom.</p>
+    <div class="ex-split">
+      <div class="acard-wrap"><div class="acard" id="acard"><div class="ac-wings" id="acWings"></div><div class="ac-halo"></div>
+        <div class="ac-av" id="acAv">E</div><div class="ac-nm" id="acNm">your_name</div><div class="ac-lv">LEVEL · <b id="acLv">Cherub</b></div>
+        <div class="ac-row"><div><b>7</b><small>FEATHERS</small></div><div><b>5</b><small>DAY FLIGHT</small></div><div><b>#12</b><small>HALO RANK</small></div></div>
+        <div class="ac-ft">EVANCHARTS · EVERS · <u data-lang="demo">DEMO</u></div></div></div>
+      <div class="ac-ctl">
+        <label data-lang="ac_name">Your name</label><input id="acIn" class="input" maxlength="18" placeholder="your_name" autocomplete="off">
+        <label data-lang="ac_color">Pick a colour</label><div class="sw8" id="acSw"></div>
+        <button class="btn sh-btn" type="button" onclick="soon()" data-lang="sh_create">CREATE YOUR CARD</button><small class="mut" data-lang="sh_note">Save as an image or share straight to your favourite apps.</small>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═════════ HALOS (ranking) ═════════ -->
+<div id="leaderboard" class="page">
+  <section class="ex head">
+    <div class="ex-eyebrow">● LIVE</div><h2 data-lang="lbp_title">Hall of Halos</h2><p class="ex-lead" data-lang="lbp_lead">See which EVERS are shining brightest. Values are demo until the community starts tracking.</p>
+    <div class="tabs" id="lb-tabs"><button class="tab active" type="button" onclick="lbTab(this,0)" data-lang="lbp_t1">Global</button><button class="tab" type="button" onclick="lbTab(this,1)" data-lang="lbp_t2">By country</button><button class="tab" type="button" onclick="lbTab(this,2)" data-lang="lbp_t3">Streaks</button></div>
+    <div id="lb-full"></div><small class="mut" data-lang="bt_note">Demo values. Live rankings will appear once Country Battles begin.</small>
+  </section>
+</div>
+
+<!-- ═════════ NEWS (línea de tiempo) ═════════ -->
+<div id="news" class="page">
+  <section class="ex head">
+    <h2 data-lang="nw_title">EVANcharts News</h2><p class="ex-lead" data-lang="nw_lead">New features, results of our live streaming events, and everything else fans should know.</p>
+    <div class="tabs" id="nw-tabs">
+      <button class="tab active" type="button" data-f="all" onclick="nwFilter(this)" data-lang="nw_all">All</button>
+      <button class="tab" type="button" data-f="event" onclick="nwFilter(this)" data-lang="nw_event">Event results</button>
+      <button class="tab" type="button" data-f="feature" onclick="nwFilter(this)" data-lang="nw_feature">New features</button>
+      <button class="tab" type="button" data-f="update" onclick="nwFilter(this)" data-lang="nw_update">Updates</button>
+      <button class="tab" type="button" data-f="news" onclick="nwFilter(this)" data-lang="nw_news">News</button>
+    </div>
+    <div class="tl" id="nw-list"></div>
+  </section>
+</div>
+
+<!-- ═════════ GUIDES ═════════ -->
+<div id="guides" class="page">
+  <section class="ex head" id="guides-list">
+    <h2 data-lang="gd_title">Guides</h2><p class="ex-lead" data-lang="gd_lead">Step-by-step help to stream the right way.</p>
+    <div class="acc-list">
+      <div class="acc" id="g-start"><button type="button" onclick="accToggle(this)"><span data-lang="g1_t">Getting started</span><i>＋</i></button><div class="acc-b"><p data-lang="g1_d">1) Pick your platform: Spotify, Apple Music or YouTube. 2) Log in with your own account and follow EVAN. 3) Save the featured playlists from the Home page to your library. 4) Come back to EVANcharts to check the goals and the charts.</p></div></div>
+      <div class="acc" id="g-spotify"><button type="button" onclick="accToggle(this)"><span data-lang="g2_t">Spotify</span><i>＋</i></button><div class="acc-b"><p data-lang="g2_d">Use the official artist page and playlists, keep the sound on and let each song play past 30 seconds so it counts. Follow EVAN and save the songs to your library.</p></div></div>
+      <div class="acc" id="g-apple"><button type="button" onclick="accToggle(this)"><span data-lang="g3_t">Apple Music</span><i>＋</i></button><div class="acc-b"><p data-lang="g3_d">Add songs to your library and playlists, play them from start to finish on your own account, and check the charts page to see where EVAN is charting.</p></div></div>
+      <div class="acc" id="g-youtube"><button type="button" onclick="accToggle(this)"><span data-lang="g4_t">YouTube</span><i>＋</i></button><div class="acc-b"><p data-lang="g4_d">Watch official videos in full on the official channel while logged in, and like and comment. Share the links with friends so more people can enjoy them.</p></div></div>
+      <div class="acc" id="g-lbs"><button type="button" onclick="accToggle(this)"><span data-lang="g5_t">Leaderboards</span><i>＋</i></button><div class="acc-b"><p data-lang="g5_d">Leaderboards show demo values for now. When the community starts tracking, you will find global, country and streak rankings here.</p></div></div>
+      <div class="acc" id="g-fair"><button type="button" onclick="accToggle(this)"><span data-lang="g6_t">Fair play</span><i>＋</i></button><div class="acc-b"><p data-lang="g6_d">Stream only with your own accounts. Bots, fake accounts and VPN farms go against the rules of every platform and can get streams removed.</p></div></div>
+    </div>
+  </section>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -3377,6 +3683,118 @@ let tap=0, timer; document.querySelector('.nav-logo').addEventListener('click',(
 // ===== LANGUAGE SYSTEM =====
 const TRANSLATIONS = {
   en: {
+    nav_news: "News",
+    nav_guides: "Guides",
+    dd_features: "Features",
+    dd_allguides: "All guides",
+    dd_start: "Getting started",
+    dd_lbs: "Leaderboards",
+    dd_fair: "Fair play",
+    bt_streams: "streams",
+    bt_note: "Demo values. Live rankings will appear once Country Battles begin.",
+    ex_soon: "COMING SOON",
+    sh_create: "CREATE YOUR CARD",
+    sh_note: "Save as an image or share straight to your favourite apps.",
+    lbp_title: "Hall of Halos",
+    lbp_lead: "See which EVERS are shining brightest. Values are demo until the community starts tracking.",
+    lbp_t1: "Global",
+    lbp_t2: "By country",
+    lbp_t3: "Streaks",
+    nw_title: "EVANcharts News",
+    nw_lead: "New features, results of our live streaming events, and everything else fans should know.",
+    nw_all: "All",
+    nw_event: "Event results",
+    nw_feature: "New features",
+    nw_update: "Updates",
+    nw_news: "News",
+    nw_b_event: "EVENT RESULTS",
+    nw_b_feature: "NEW FEATURE",
+    nw_b_update: "UPDATE",
+    nw_b_news: "NEWS",
+    nw_empty: "Nothing here yet.",
+    gd_title: "Guides",
+    gd_lead: "Step-by-step help to stream the right way.",
+    g1_t: "Getting started",
+    g1_d: "1) Pick your platform: Spotify, Apple Music or YouTube. 2) Log in with your own account and follow EVAN. 3) Save the featured playlists from the Home page to your library. 4) Come back to EVANcharts to check the goals and the charts.",
+    g2_t: "Spotify",
+    g2_d: "Use the official artist page and playlists, keep the sound on and let each song play past 30 seconds so it counts. Follow EVAN and save the songs to your library.",
+    g3_t: "Apple Music",
+    g3_d: "Add songs to your library and playlists, play them from start to finish on your own account, and check the charts page to see where EVAN is charting.",
+    g4_t: "YouTube",
+    g4_d: "Watch official videos in full on the official channel while logged in, and like and comment. Share the links with friends so more people can enjoy them.",
+    g5_t: "Leaderboards",
+    g5_d: "Leaderboards show demo values for now. When the community starts tracking, you will find global, country and streak rankings here.",
+    g6_t: "Fair play",
+    g6_d: "Stream only with your own accounts. Bots, fake accounts and VPN farms go against the rules of every platform and can get streams removed.",
+    demo: "DEMO",
+    nav_heaven: "Heaven",
+    nav_halos: "Halos",
+    dd_wings: "Wings",
+    dd_clouds: "Clouds",
+    dd_climb: "Country climb",
+    dd_wall: "Feather wall",
+    dd_badges: "Badges",
+    dd_card: "Angel card",
+    wg_eyebrow: "RISE TOGETHER",
+    wg_title: "Every stream grows a feather.",
+    wg_lead: "Stream on any platform and watch your wings fill in. Each 1,000 streams earns a feather, and every level brings you closer to Heaven.",
+    wg_try: "Try it: drag to simulate your streams (demo)",
+    wg_feathers: "feathers",
+    wg_level: "level",
+    wg_f1_t: "Feather count",
+    wg_f1_d: "Your own streams across every platform, turned into feathers.",
+    wg_f2_t: "Choir ranks",
+    wg_f2_d: "Compare how each streaming service is doing.",
+    wg_f3_t: "Sky ranking",
+    wg_f3_d: "See where you fly among EVERS around the world.",
+    wg_f4_t: "Daily flight",
+    wg_f4_d: "Stream every day to keep your wings glowing.",
+    cl_eyebrow: "DRIFT THROUGH THE SKY",
+    cl_title: "Find your cloud.",
+    cl_lead: "Browse official playlists, fan-made mixes and goal playlists from EVERS everywhere. Search by name and keep your favourites close.",
+    cl_search: "Search playlists…",
+    cl_all: "All",
+    cl_off: "Official",
+    cl_fan: "Fan-made",
+    cl_goal: "Goal",
+    cl_songs: "songs",
+    cl_none: "No clouds found.",
+    cb_eyebrow: "ONE SKY. MANY FLAGS.",
+    cb_title: "Climb to Heaven's Gate, together.",
+    cb_lead: "Countries rise side by side toward a shared streaming goal. It's a friendly climb: every country lifts the whole fandom.",
+    cb_gate: "Heaven's Gate · 1M",
+    wl_eyebrow: "LEAVE A FEATHER",
+    wl_title: "Write a wish for EVAN.",
+    wl_lead: "Type a short message and watch it float up to the sky as a feather. In this demo, wishes stay on your device.",
+    wl_next: "Next gathering · demo",
+    wl_d: "days",
+    wl_h: "hours",
+    wl_m: "min",
+    wl_s: "sec",
+    wl_ph: "Your wish for EVAN…",
+    wl_send: "Send a feather",
+    bd_eyebrow: "COLLECT YOUR HALOS",
+    bd_title: "Badges worth shining for.",
+    bd_lead: "Earn badges as you stream, join goals and keep your daily flight going. The unlocked and locked badges below are examples.",
+    b1_t: "First Feather",
+    b1_d: "Stream your first EVAN song.",
+    b2_t: "Seven-Day Flight",
+    b2_d: "Stream 7 days in a row.",
+    b3_t: "Choir Member",
+    b3_d: "Join the EVERS community.",
+    b4_t: "Cloud Collector",
+    b4_d: "Save 5 playlists.",
+    b5_t: "Heaven's Gate",
+    b5_d: "Help the fandom reach a goal.",
+    b6_t: "Halo",
+    b6_d: "Reach the top 100 of the Hall of Halos.",
+    bd_on: "UNLOCKED",
+    bd_off: "LOCKED",
+    ac_eyebrow: "SHOW YOUR WINGS",
+    ac_title: "Your wings. Your card.",
+    ac_lead: "Make an Angel Card with your name, your wings and your colour, ready to share with the whole fandom.",
+    ac_name: "Your name",
+    ac_color: "Pick a colour",
     hero_lead: "Rise together. Stream with heart. Every EVER counts.",
     feat_eyebrow: "BY EVERS, FOR EVERS", feat_title: "Every stream is a feather in EVAN's wings.", feat_sub: "Streams, charts and goals, gathered in one sky.",
     feat_sp_t: "Spotify tracker", feat_sp_d: "Top songs, daily streams and fan playlists, always up to date.",
@@ -3401,6 +3819,118 @@ const TRANSLATIONS = {
     admin_btn: '⚙️ Admin',
   },
   es: {
+    nav_news: "Noticias",
+    nav_guides: "Guías",
+    dd_features: "Funciones",
+    dd_allguides: "Todas las guías",
+    dd_start: "Primeros pasos",
+    dd_lbs: "Rankings",
+    dd_fair: "Juego limpio",
+    bt_streams: "streams",
+    bt_note: "Valores de demostración. Los rankings reales aparecerán cuando empiecen las Batallas.",
+    ex_soon: "PRÓXIMAMENTE",
+    sh_create: "CREAR MI TARJETA",
+    sh_note: "Guárdala como imagen o compártela directo en tus apps favoritas.",
+    lbp_title: "Salón de Halos",
+    lbp_lead: "Mira qué EVERS brillan más. Los valores son de demostración hasta que la comunidad empiece a registrar.",
+    lbp_t1: "Global",
+    lbp_t2: "Por país",
+    lbp_t3: "Rachas",
+    nw_title: "Noticias de EVANcharts",
+    nw_lead: "Nuevas funciones, resultados de nuestros eventos de streaming y todo lo que los fans deben saber.",
+    nw_all: "Todo",
+    nw_event: "Resultados de eventos",
+    nw_feature: "Nuevas funciones",
+    nw_update: "Actualizaciones",
+    nw_news: "Noticias",
+    nw_b_event: "RESULTADOS",
+    nw_b_feature: "NUEVA FUNCIÓN",
+    nw_b_update: "ACTUALIZACIÓN",
+    nw_b_news: "NOTICIA",
+    nw_empty: "Aún no hay nada aquí.",
+    gd_title: "Guías",
+    gd_lead: "Ayuda paso a paso para hacer streaming de la forma correcta.",
+    g1_t: "Primeros pasos",
+    g1_d: "1) Elige tu plataforma: Spotify, Apple Music o YouTube. 2) Inicia sesión con tu propia cuenta y sigue a EVAN. 3) Guarda las playlists destacadas de Inicio en tu biblioteca. 4) Vuelve a EVANcharts para revisar las metas y los charts.",
+    g2_t: "Spotify",
+    g2_d: "Usa la página oficial del artista y las playlists, deja el sonido activado y deja que cada canción pase de los 30 segundos para que cuente. Sigue a EVAN y guarda las canciones en tu biblioteca.",
+    g3_t: "Apple Music",
+    g3_d: "Agrega canciones a tu biblioteca y playlists, reprodúcelas completas con tu propia cuenta y revisa la página de charts para ver dónde está entrando EVAN.",
+    g4_t: "YouTube",
+    g4_d: "Mira los videos oficiales completos en el canal oficial con tu sesión iniciada, y da like y comenta. Comparte los enlaces con tus amigos para que más gente los disfrute.",
+    g5_t: "Rankings",
+    g5_d: "Los rankings muestran valores de demostración por ahora. Cuando la comunidad empiece a registrar, aquí encontrarás rankings globales, por país y de rachas.",
+    g6_t: "Juego limpio",
+    g6_d: "Haz streaming solo con tus propias cuentas. Los bots, las cuentas falsas y las granjas de VPN van contra las reglas de cada plataforma y pueden eliminar los streams.",
+    demo: "DEMO",
+    nav_heaven: "Cielo",
+    nav_halos: "Halos",
+    dd_wings: "Alas",
+    dd_clouds: "Nubes",
+    dd_climb: "Ascenso de países",
+    dd_wall: "Muro de plumas",
+    dd_badges: "Insignias",
+    dd_card: "Tarjeta angelical",
+    wg_eyebrow: "ELEVÉMONOS JUNTOS",
+    wg_title: "Cada stream hace crecer una pluma.",
+    wg_lead: "Haz streaming en cualquier plataforma y mira cómo se llenan tus alas. Cada 1,000 streams ganas una pluma y cada nivel te acerca más al Cielo.",
+    wg_try: "Pruébalo: arrastra para simular tus streams (demo)",
+    wg_feathers: "plumas",
+    wg_level: "nivel",
+    wg_f1_t: "Conteo de plumas",
+    wg_f1_d: "Tus propios streams en cada plataforma, convertidos en plumas.",
+    wg_f2_t: "Rankings del coro",
+    wg_f2_d: "Compara cómo le va a cada servicio de streaming.",
+    wg_f3_t: "Ranking del cielo",
+    wg_f3_d: "Mira en qué lugar vuelas entre los EVERS de todo el mundo.",
+    wg_f4_t: "Vuelo diario",
+    wg_f4_d: "Haz stream cada día para mantener tus alas brillando.",
+    cl_eyebrow: "NAVEGA POR EL CIELO",
+    cl_title: "Encuentra tu nube.",
+    cl_lead: "Explora playlists oficiales, mezclas de fans y playlists de metas de EVERS de todas partes. Busca por nombre y ten tus favoritas a mano.",
+    cl_search: "Buscar playlists…",
+    cl_all: "Todas",
+    cl_off: "Oficiales",
+    cl_fan: "De fans",
+    cl_goal: "Metas",
+    cl_songs: "canciones",
+    cl_none: "No se encontraron nubes.",
+    cb_eyebrow: "UN CIELO. MUCHAS BANDERAS.",
+    cb_title: "Subamos juntos a la Puerta del Cielo.",
+    cb_lead: "Los países suben lado a lado hacia una meta de streaming compartida. Es un ascenso amistoso: cada país impulsa a todo el fandom.",
+    cb_gate: "Puerta del Cielo · 1M",
+    wl_eyebrow: "DEJA UNA PLUMA",
+    wl_title: "Escribe un deseo para EVAN.",
+    wl_lead: "Escribe un mensaje corto y míralo flotar hacia el cielo como una pluma. En esta demo, los deseos se quedan en tu dispositivo.",
+    wl_next: "Próximo encuentro · demo",
+    wl_d: "días",
+    wl_h: "horas",
+    wl_m: "min",
+    wl_s: "seg",
+    wl_ph: "Tu deseo para EVAN…",
+    wl_send: "Enviar una pluma",
+    bd_eyebrow: "COLECCIONA TUS HALOS",
+    bd_title: "Insignias por las que vale la pena brillar.",
+    bd_lead: "Gana insignias al hacer stream, unirte a metas y mantener tu vuelo diario. Las insignias desbloqueadas y bloqueadas de abajo son ejemplos.",
+    b1_t: "Primera Pluma",
+    b1_d: "Escucha tu primera canción de EVAN.",
+    b2_t: "Vuelo de Siete Días",
+    b2_d: "Haz stream 7 días seguidos.",
+    b3_t: "Miembro del Coro",
+    b3_d: "Únete a la comunidad EVERS.",
+    b4_t: "Coleccionista de Nubes",
+    b4_d: "Guarda 5 playlists.",
+    b5_t: "Puerta del Cielo",
+    b5_d: "Ayuda al fandom a cumplir una meta.",
+    b6_t: "Halo",
+    b6_d: "Llega al top 100 del Salón de Halos.",
+    bd_on: "DESBLOQUEADA",
+    bd_off: "BLOQUEADA",
+    ac_eyebrow: "MUESTRA TUS ALAS",
+    ac_title: "Tus alas. Tu tarjeta.",
+    ac_lead: "Crea una Tarjeta Angelical con tu nombre, tus alas y tu color, lista para compartir con todo el fandom.",
+    ac_name: "Tu nombre",
+    ac_color: "Elige un color",
     hero_lead: "Elevémonos juntos. Streamea con el corazón. Cada EVER cuenta.",
     feat_eyebrow: "DE EVERS, PARA EVERS", feat_title: "Cada stream es una pluma en las alas de EVAN.", feat_sub: "Streams, charts y metas, reunidos en un solo cielo.",
     feat_sp_t: "Spotify tracker", feat_sp_d: "Top canciones, streams diarios y playlists de fans, siempre al día.",
@@ -3425,6 +3955,118 @@ const TRANSLATIONS = {
     admin_btn: '⚙️ Admin',
   },
   ko: {
+    nav_news: "뉴스",
+    nav_guides: "가이드",
+    dd_features: "기능",
+    dd_allguides: "모든 가이드",
+    dd_start: "시작하기",
+    dd_lbs: "리더보드",
+    dd_fair: "공정한 스트리밍",
+    bt_streams: "streams",
+    bt_note: "Demo values. Live rankings will appear once Country Battles begin.",
+    ex_soon: "COMING SOON",
+    sh_create: "CREATE YOUR CARD",
+    sh_note: "Save as an image or share straight to your favourite apps.",
+    lbp_title: "헤일로의 전당",
+    lbp_lead: "See which EVERS are shining brightest. Values are demo until the community starts tracking.",
+    lbp_t1: "Global",
+    lbp_t2: "By country",
+    lbp_t3: "Streaks",
+    nw_title: "EVANcharts 뉴스",
+    nw_lead: "New features, results of our live streaming events, and everything else fans should know.",
+    nw_all: "All",
+    nw_event: "Event results",
+    nw_feature: "New features",
+    nw_update: "Updates",
+    nw_news: "News",
+    nw_b_event: "EVENT RESULTS",
+    nw_b_feature: "NEW FEATURE",
+    nw_b_update: "UPDATE",
+    nw_b_news: "NEWS",
+    nw_empty: "Nothing here yet.",
+    gd_title: "가이드",
+    gd_lead: "Step-by-step help to stream the right way.",
+    g1_t: "Getting started",
+    g1_d: "1) Pick your platform: Spotify, Apple Music or YouTube. 2) Log in with your own account and follow EVAN. 3) Save the featured playlists from the Home page to your library. 4) Come back to EVANcharts to check the goals and the charts.",
+    g2_t: "Spotify",
+    g2_d: "Use the official artist page and playlists, keep the sound on and let each song play past 30 seconds so it counts. Follow EVAN and save the songs to your library.",
+    g3_t: "Apple Music",
+    g3_d: "Add songs to your library and playlists, play them from start to finish on your own account, and check the charts page to see where EVAN is charting.",
+    g4_t: "YouTube",
+    g4_d: "Watch official videos in full on the official channel while logged in, and like and comment. Share the links with friends so more people can enjoy them.",
+    g5_t: "Leaderboards",
+    g5_d: "Leaderboards show demo values for now. When the community starts tracking, you will find global, country and streak rankings here.",
+    g6_t: "Fair play",
+    g6_d: "Stream only with your own accounts. Bots, fake accounts and VPN farms go against the rules of every platform and can get streams removed.",
+    demo: "DEMO",
+    nav_heaven: "천국",
+    nav_halos: "헤일로",
+    dd_wings: "Wings",
+    dd_clouds: "Clouds",
+    dd_climb: "Country climb",
+    dd_wall: "Feather wall",
+    dd_badges: "Badges",
+    dd_card: "Angel card",
+    wg_eyebrow: "RISE TOGETHER",
+    wg_title: "Every stream grows a feather.",
+    wg_lead: "Stream on any platform and watch your wings fill in. Each 1,000 streams earns a feather, and every level brings you closer to Heaven.",
+    wg_try: "Try it: drag to simulate your streams (demo)",
+    wg_feathers: "feathers",
+    wg_level: "level",
+    wg_f1_t: "Feather count",
+    wg_f1_d: "Your own streams across every platform, turned into feathers.",
+    wg_f2_t: "Choir ranks",
+    wg_f2_d: "Compare how each streaming service is doing.",
+    wg_f3_t: "Sky ranking",
+    wg_f3_d: "See where you fly among EVERS around the world.",
+    wg_f4_t: "Daily flight",
+    wg_f4_d: "Stream every day to keep your wings glowing.",
+    cl_eyebrow: "DRIFT THROUGH THE SKY",
+    cl_title: "Find your cloud.",
+    cl_lead: "Browse official playlists, fan-made mixes and goal playlists from EVERS everywhere. Search by name and keep your favourites close.",
+    cl_search: "Search playlists…",
+    cl_all: "All",
+    cl_off: "Official",
+    cl_fan: "Fan-made",
+    cl_goal: "Goal",
+    cl_songs: "songs",
+    cl_none: "No clouds found.",
+    cb_eyebrow: "ONE SKY. MANY FLAGS.",
+    cb_title: "Climb to Heaven's Gate, together.",
+    cb_lead: "Countries rise side by side toward a shared streaming goal. It's a friendly climb: every country lifts the whole fandom.",
+    cb_gate: "Heaven's Gate · 1M",
+    wl_eyebrow: "LEAVE A FEATHER",
+    wl_title: "Write a wish for EVAN.",
+    wl_lead: "Type a short message and watch it float up to the sky as a feather. In this demo, wishes stay on your device.",
+    wl_next: "Next gathering · demo",
+    wl_d: "days",
+    wl_h: "hours",
+    wl_m: "min",
+    wl_s: "sec",
+    wl_ph: "Your wish for EVAN…",
+    wl_send: "Send a feather",
+    bd_eyebrow: "COLLECT YOUR HALOS",
+    bd_title: "Badges worth shining for.",
+    bd_lead: "Earn badges as you stream, join goals and keep your daily flight going. The unlocked and locked badges below are examples.",
+    b1_t: "First Feather",
+    b1_d: "Stream your first EVAN song.",
+    b2_t: "Seven-Day Flight",
+    b2_d: "Stream 7 days in a row.",
+    b3_t: "Choir Member",
+    b3_d: "Join the EVERS community.",
+    b4_t: "Cloud Collector",
+    b4_d: "Save 5 playlists.",
+    b5_t: "Heaven's Gate",
+    b5_d: "Help the fandom reach a goal.",
+    b6_t: "Halo",
+    b6_d: "Reach the top 100 of the Hall of Halos.",
+    bd_on: "UNLOCKED",
+    bd_off: "LOCKED",
+    ac_eyebrow: "SHOW YOUR WINGS",
+    ac_title: "Your wings. Your card.",
+    ac_lead: "Make an Angel Card with your name, your wings and your colour, ready to share with the whole fandom.",
+    ac_name: "Your name",
+    ac_color: "Pick a colour",
     hero_lead: "함께 날아올라요. 마음을 담아 스트리밍. 모든 EVER가 소중해요.",
     feat_eyebrow: "EVERS의, EVERS를 위한", feat_title: "모든 스트리밍은 EVAN의 날개를 이루는 깃털이에요.", feat_sub: "스트리밍, 차트, 목표를 하나의 하늘에 모았어요.",
     feat_sp_t: "Spotify 트래커", feat_sp_d: "인기곡, 일일 스트리밍, 팬 플레이리스트를 항상 최신으로.",
@@ -3518,7 +4160,7 @@ function wingsSVG(n, earned, id, o){
     if(o.flap) s+='<animateTransform attributeName="transform" type="rotate" values="'+(w===0?'7 0 0;-10 0 0;7 0 0':'7 0 0;-10 0 0;7 0 0')+'" dur="'+o.flap+'s" repeatCount="indefinite"/>';
     for(var row=0;row<2;row++){
       for(var i=n-1;i>=0;i--){
-        var t=n>1?i/(n-1):0, ang=-64+t*104, L=(70+112*Math.sin(Math.PI*(.12+.78*t)))*(row?.52:1), hw=(row?9:15)*(0.7+0.5*Math.sin(Math.PI*t));
+        var t=n>1?i/(n-1):0, ang=o.sweep?(-62+t*104):(-64+t*104), L=(o.sweep?(62+128*Math.pow(t,.85)):(70+112*Math.sin(Math.PI*(.12+.78*t))))*(row?.55:1), hw=(row?(o.sweep?12:9):(o.sweep?21:15))*(0.7+0.5*Math.sin(Math.PI*t));
         var lit=(i*2+w)<earned;
         var d='M0 0C'+(L*.22)+' '+(-hw)+' '+(L*.7)+' '+(-hw*.95)+' '+L+' 0C'+(L*.7)+' '+(hw*.95)+' '+(L*.22)+' '+hw+' 0 0Z';
         var f=lit?'url(#'+id+')':'none';
@@ -3568,12 +4210,12 @@ window.wingsSVG=wingsSVG;
   var KEY='EVANchartsTeam_wings';
   var fine=window.matchMedia('(pointer:fine)').matches, reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var on=localStorage.getItem(KEY)!=='off';
-  var el=document.createElement('div'); el.id='wing-cursor'; el.innerHTML=wingsSVG(5,null,'cwg',{flap:.55,line:'rgba(60,40,0,.35)'}); document.body.appendChild(el);
+  var el=document.createElement('div'); el.id='wing-cursor'; el.innerHTML=wingsSVG(5,null,'cwg',{flap:.6,sweep:1,line:'rgba(60,40,0,.4)'}); document.body.appendChild(el);
   var tx=-200,ty=-200,x=-200,y=-200,last=0,running=false;
   function apply(){ document.body.classList.toggle('wings-on', on&&fine);
     var t=document.getElementById('cursorToggle'); if(t) t.classList.toggle('on', on);
     if(on&&fine&&!running){ running=true; loop(); } }
-  function loop(){ if(!(on&&fine)){ running=false; return; } x+=(tx-x)*.3; y+=(ty-y)*.3; el.style.transform='translate('+x+'px,'+y+'px) scale(.38)'; requestAnimationFrame(loop); }
+  function loop(){ if(!(on&&fine)){ running=false; return; } x+=(tx-x)*.3; y+=(ty-y)*.3; el.style.transform='translate('+x+'px,'+y+'px)'; requestAnimationFrame(loop); }
   window.addEventListener('mousemove',function(e){ tx=e.clientX; ty=e.clientY; if(!(on&&fine)||reduce) return;
     var now=performance.now(); if(now-last<90) return; last=now;
     var d=document.createElement('i'); d.className='feather-fall'; d.style.left=e.clientX+'px'; d.style.top=(e.clientY+6)+'px';
@@ -3581,6 +4223,116 @@ window.wingsSVG=wingsSVG;
     document.body.appendChild(d); setTimeout(function(){ d.remove(); },1600); });
   window.toggleWings=function(){ on=!on; localStorage.setItem(KEY,on?'on':'off'); apply(); };
   apply();
+})();
+
+</script>
+<script>
+window.__UEN={"nav_news": "News", "nav_guides": "Guides", "dd_features": "Features", "dd_allguides": "All guides", "dd_start": "Getting started", "dd_lbs": "Leaderboards", "dd_fair": "Fair play", "bt_streams": "streams", "bt_note": "Demo values. Live rankings will appear once Country Battles begin.", "ex_soon": "COMING SOON", "sh_create": "CREATE YOUR CARD", "sh_note": "Save as an image or share straight to your favourite apps.", "lbp_title": "Hall of Halos", "lbp_lead": "See which EVERS are shining brightest. Values are demo until the community starts tracking.", "lbp_t1": "Global", "lbp_t2": "By country", "lbp_t3": "Streaks", "nw_title": "EVANcharts News", "nw_lead": "New features, results of our live streaming events, and everything else fans should know.", "nw_all": "All", "nw_event": "Event results", "nw_feature": "New features", "nw_update": "Updates", "nw_news": "News", "nw_b_event": "EVENT RESULTS", "nw_b_feature": "NEW FEATURE", "nw_b_update": "UPDATE", "nw_b_news": "NEWS", "nw_empty": "Nothing here yet.", "gd_title": "Guides", "gd_lead": "Step-by-step help to stream the right way.", "g1_t": "Getting started", "g1_d": "1) Pick your platform: Spotify, Apple Music or YouTube. 2) Log in with your own account and follow EVAN. 3) Save the featured playlists from the Home page to your library. 4) Come back to EVANcharts to check the goals and the charts.", "g2_t": "Spotify", "g2_d": "Use the official artist page and playlists, keep the sound on and let each song play past 30 seconds so it counts. Follow EVAN and save the songs to your library.", "g3_t": "Apple Music", "g3_d": "Add songs to your library and playlists, play them from start to finish on your own account, and check the charts page to see where EVAN is charting.", "g4_t": "YouTube", "g4_d": "Watch official videos in full on the official channel while logged in, and like and comment. Share the links with friends so more people can enjoy them.", "g5_t": "Leaderboards", "g5_d": "Leaderboards show demo values for now. When the community starts tracking, you will find global, country and streak rankings here.", "g6_t": "Fair play", "g6_d": "Stream only with your own accounts. Bots, fake accounts and VPN farms go against the rules of every platform and can get streams removed.", "demo": "DEMO", "nav_heaven": "Heaven", "nav_halos": "Halos", "dd_wings": "Wings", "dd_clouds": "Clouds", "dd_climb": "Country climb", "dd_wall": "Feather wall", "dd_badges": "Badges", "dd_card": "Angel card", "wg_eyebrow": "RISE TOGETHER", "wg_title": "Every stream grows a feather.", "wg_lead": "Stream on any platform and watch your wings fill in. Each 1,000 streams earns a feather, and every level brings you closer to Heaven.", "wg_try": "Try it: drag to simulate your streams (demo)", "wg_feathers": "feathers", "wg_level": "level", "wg_f1_t": "Feather count", "wg_f1_d": "Your own streams across every platform, turned into feathers.", "wg_f2_t": "Choir ranks", "wg_f2_d": "Compare how each streaming service is doing.", "wg_f3_t": "Sky ranking", "wg_f3_d": "See where you fly among EVERS around the world.", "wg_f4_t": "Daily flight", "wg_f4_d": "Stream every day to keep your wings glowing.", "cl_eyebrow": "DRIFT THROUGH THE SKY", "cl_title": "Find your cloud.", "cl_lead": "Browse official playlists, fan-made mixes and goal playlists from EVERS everywhere. Search by name and keep your favourites close.", "cl_search": "Search playlists…", "cl_all": "All", "cl_off": "Official", "cl_fan": "Fan-made", "cl_goal": "Goal", "cl_songs": "songs", "cl_none": "No clouds found.", "cb_eyebrow": "ONE SKY. MANY FLAGS.", "cb_title": "Climb to Heaven's Gate, together.", "cb_lead": "Countries rise side by side toward a shared streaming goal. It's a friendly climb: every country lifts the whole fandom.", "cb_gate": "Heaven's Gate · 1M", "wl_eyebrow": "LEAVE A FEATHER", "wl_title": "Write a wish for EVAN.", "wl_lead": "Type a short message and watch it float up to the sky as a feather. In this demo, wishes stay on your device.", "wl_next": "Next gathering · demo", "wl_d": "days", "wl_h": "hours", "wl_m": "min", "wl_s": "sec", "wl_ph": "Your wish for EVAN…", "wl_send": "Send a feather", "bd_eyebrow": "COLLECT YOUR HALOS", "bd_title": "Badges worth shining for.", "bd_lead": "Earn badges as you stream, join goals and keep your daily flight going. The unlocked and locked badges below are examples.", "b1_t": "First Feather", "b1_d": "Stream your first EVAN song.", "b2_t": "Seven-Day Flight", "b2_d": "Stream 7 days in a row.", "b3_t": "Choir Member", "b3_d": "Join the EVERS community.", "b4_t": "Cloud Collector", "b4_d": "Save 5 playlists.", "b5_t": "Heaven's Gate", "b5_d": "Help the fandom reach a goal.", "b6_t": "Halo", "b6_d": "Reach the top 100 of the Hall of Halos.", "bd_on": "UNLOCKED", "bd_off": "LOCKED", "ac_eyebrow": "SHOW YOUR WINGS", "ac_title": "Your wings. Your card.", "ac_lead": "Make an Angel Card with your name, your wings and your colour, ready to share with the whole fandom.", "ac_name": "Your name", "ac_color": "Pick a colour"};
+/* ═══ HEAVEN · fase 2 ═══ */
+(function(){
+  function UT(k){ var t=(typeof TRANSLATIONS!=='undefined'&&TRANSLATIONS[currentLang])||{}; return t[k]!==undefined?t[k]:(window.__UEN&&window.__UEN[k])||k; }
+  window.UT=UT; window.soon=function(){ showToast(UT('ex_soon')); };
+  var AVC=['#a78bfa','#f6d58e','#9ecbff','#fb7185','#34d399','#f472b6','#fbbf24','#60a5fa'];
+  function fmt(n){ return n.toLocaleString('en-US'); }
+  function onPage(id){ var e=document.getElementById(id); return e&&e.classList.contains('active'); }
+
+  /* menús */
+  document.addEventListener('click',function(e){ document.querySelectorAll('.nav-dd.open').forEach(function(d){ if(!d.contains(e.target)) d.classList.remove('open'); }); });
+  window.toggleDD=function(btn,ev){ ev.stopPropagation(); var d=btn.parentNode, o=d.classList.contains('open'); d.classList.remove('suppress');
+    document.querySelectorAll('.nav-dd.open').forEach(function(x){ x.classList.remove('open'); }); if(!o) d.classList.add('open'); };
+  document.querySelectorAll('.nav-dd').forEach(function(d){ d.addEventListener('mouseleave',function(){ d.classList.remove('suppress'); }); });
+  var _sp=window.showPage;
+  window.showPage=function(id,el){ _sp(id,el);
+    document.querySelectorAll('.nav-dd-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.page===id); });
+    document.querySelectorAll('.nav-dd').forEach(function(x){ x.classList.remove('open'); x.classList.add('suppress'); });
+    var nl=document.getElementById('nav-links'); if(nl) nl.classList.remove('open'); };
+  window.goSection=function(page,sec){ if(page==='home') goPage('home'); else showPage(page,null);
+    setTimeout(function(){ var t=document.getElementById(sec); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); },80); };
+  window.openGuide=function(id){ showPage('guides',null); document.querySelectorAll('.acc').forEach(function(a){ a.classList.remove('open'); });
+    setTimeout(function(){ var a=id&&document.getElementById(id); if(a){ a.classList.add('open'); a.scrollIntoView({behavior:'smooth',block:'center'}); } },80); };
+  window.accToggle=function(b){ b.parentNode.classList.toggle('open'); };
+
+  /* ALAS que crecen */
+  var LV=[[0,'Fledgling'],[4,'Cherub'],[9,'Seraph'],[16,'Archangel'],[22,"Heaven's Own"]];
+  function lvName(n){ var r=LV[0][1]; LV.forEach(function(l){ if(n>=l[0]) r=l[1]; }); return r; }
+  function renderWings(){ var r=document.getElementById('wgRange'); if(!r) return; var n=Math.min(24,Math.floor(r.value/1000));
+    document.getElementById('wgSvg').innerHTML=wingsSVG(12,n,'wgw'); document.getElementById('wgN').textContent=n; document.getElementById('wgLv').textContent=lvName(n); }
+  var wr=document.getElementById('wgRange'); if(wr) wr.addEventListener('input',renderWings);
+
+  /* NUBES (playlists con buscador) */
+  var CL=[['EVAN Essentials','official','EVANcharts',30],['Late Night Halo','fan','@fan_account',24],['Goal: 100M Club','goal','@fan_account',18],['Morning Light','fan','@fan_account',32],['Evers Choir Mix','fan','@fan_account',27],['Heaven\'s Gate Mission','goal','EVANcharts',20]];
+  var clF='all';
+  window.clFilter=function(b){ document.querySelectorAll('#cl-tabs .tab').forEach(function(t){ t.classList.remove('active'); }); b.classList.add('active'); clF=b.dataset.f; renderClouds(); };
+  function renderClouds(){ var g=document.getElementById('clGrid'); if(!g) return; var q=(document.getElementById('clQ').value||'').toLowerCase().trim();
+    var L={official:UT('cl_off'),fan:UT('cl_fan'),goal:UT('cl_goal')};
+    var list=CL.filter(function(c){ return (clF==='all'||c[1]===clF)&&(!q||c[0].toLowerCase().indexOf(q)>-1||c[2].toLowerCase().indexOf(q)>-1); });
+    g.innerHTML=list.length?list.map(function(c){ return '<div class="cloud-card"><span class="cc-t">☁ '+L[c[1]].toUpperCase()+'</span><h5>'+c[0]+'</h5><small>'+c[2]+' · '+c[3]+' '+UT('cl_songs')+'</small><button type="button" onclick="soon()">▶ Listen</button></div>'; }).join(''):'<p class="mut">'+UT('cl_none')+'</p>'; }
+  var cq=document.getElementById('clQ'); if(cq) cq.addEventListener('input',renderClouds);
+
+  /* ASCENSO de países (carrera hacia la Puerta del Cielo) */
+  var GOAL=1000000, RH=54;
+  var CB=[['br','Brazil',612300],['mx','Mexico',574800],['ph','Philippines',503100],['id','Indonesia',448900],['es','Spain',391200]];
+  function flagImg(c){ return '<span class="fg"><img src="https://flagcdn.com/w80/'+c+'.png" alt="'+c.toUpperCase()+'" loading="lazy" onerror="this.parentNode.textContent=this.alt"></span>'; }
+  function buildClimb(){ var box=document.getElementById('cbRows'); if(!box) return; box.style.height=(CB.length*RH)+'px';
+    box.innerHTML=CB.map(function(c){ return '<div class="cb-row" id="cb-'+c[0]+'">'+flagImg(c[0])+'<span class="nm">'+c[1]+'</span><div class="cb-track"><div class="cb-fill"></div><i class="cb-halo"></i></div><em></em></div>'; }).join(''); layoutClimb(); }
+  function layoutClimb(){ var s=CB.slice().sort(function(a,b){ return b[2]-a[2]; });
+    s.forEach(function(c,i){ var r=document.getElementById('cb-'+c[0]); if(!r) return; var p=Math.min(100,c[2]/GOAL*100);
+      r.style.top=(i*RH)+'px'; r.querySelector('.cb-fill').style.width=p+'%'; r.querySelector('.cb-halo').style.left=p+'%'; r.querySelector('em').textContent=(c[2]/1000).toFixed(0)+'K'; }); }
+  setInterval(function(){ if(!onPage('heaven')) return; for(var k=0;k<3;k++){ var c=CB[Math.floor(Math.random()*CB.length)]; c[2]=Math.min(GOAL*.985,c[2]+2500+Math.random()*9000); } layoutClimb(); },2300);
+
+  /* MURO DE PLUMAS + cuenta regresiva (demo) */
+  var EVT=Date.now()+9*864e5+4*36e5+27*6e4;
+  function pad(n){ return (n<10?'0':'')+n; }
+  function tick(){ var d=Math.max(0,EVT-Date.now()); var s=Math.floor(d/1000);
+    var D=document.getElementById('cdD'); if(!D) return; D.textContent=pad(Math.floor(s/86400)); document.getElementById('cdH').textContent=pad(Math.floor(s%86400/3600));
+    document.getElementById('cdM').textContent=pad(Math.floor(s%3600/60)); document.getElementById('cdS').textContent=pad(s%60); }
+  setInterval(tick,1000);
+  var WS=['We believe in you, EVAN','Sending love from Ecuador','Evers never walk alone','Rise and shine, angel','Streaming with my whole heart','Proud of every step you take','Keep flying, we are right here'], wi=0;
+  function addWish(t,mine){ var s=document.getElementById('skyWishes'); if(!s) return; var d=document.createElement('div'); d.className='wish'+(mine?' mine':''); d.textContent=t;
+    d.style.left=(4+Math.random()*52)+'%'; d.style.animationDuration=(11+Math.random()*5)+'s'; s.appendChild(d); setTimeout(function(){ d.remove(); },17000); }
+  window.sendWish=function(){ var i=document.getElementById('wlIn'), v=i.value.trim(); if(!v) return; addWish(v,true); i.value=''; };
+  var wl=document.getElementById('wlIn'); if(wl) wl.addEventListener('keydown',function(e){ if(e.key==='Enter') sendWish(); });
+  setInterval(function(){ if(onPage('heaven')) addWish(WS[wi++%WS.length],false); },2800);
+
+  /* INSIGNIAS */
+  var BD=[['🕊️',1,1],['🔥',2,1],['🎶',3,1],['☁️',4,0],['🚪',5,0],['😇',6,0]];
+  function renderBadges(){ var g=document.getElementById('bdGrid'); if(!g) return;
+    g.innerHTML=BD.map(function(b){ return '<div class="bd'+(b[2]?'':' off')+'"><div class="bi">'+b[0]+'</div><h5>'+UT('b'+b[1]+'_t')+'</h5><p>'+UT('b'+b[1]+'_d')+'</p><u>'+UT(b[2]?'bd_on':'bd_off')+'</u></div>'; }).join(''); }
+
+  /* TARJETA ANGELICAL */
+  var SW=['#f6d58e','#9ecbff','#c4b5fd','#f9a8d4','#86efac','#fdba74','#e5e7eb','#fca5a5'];
+  function initCard(){ var w=document.getElementById('acWings'); if(w) w.innerHTML=wingsSVG(7,null,'acw'); var s=document.getElementById('acSw'); if(!s||s.children.length) return;
+    SW.forEach(function(c,i){ var b=document.createElement('button'); b.type='button'; b.style.setProperty('--sc',c); if(!i) b.className='on';
+      b.onclick=function(){ document.querySelectorAll('#acSw button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); document.getElementById('acard').style.setProperty('--cc',c); }; s.appendChild(b); });
+    var inp=document.getElementById('acIn'); inp.addEventListener('input',function(){ var v=inp.value.trim()||'your_name'; document.getElementById('acNm').textContent=v; document.getElementById('acAv').textContent=v[0].toUpperCase(); });
+    var r=document.getElementById('wgRange'); function lv(){ document.getElementById('acLv').textContent=lvName(Math.floor(r.value/1000)); } if(r){ r.addEventListener('input',lv); lv(); } }
+
+  /* HALOS (ranking) */
+  var LB=[['orbit_fan','BR','Brazil',48210],['star_streamer','MX','Mexico',41930],['night_listener','PH','Philippines',37485],['lumen_fan','ID','Indonesia',31120],['moon_chorus','US','United States',28764],['aurora_stan','KR','Korea',24310],['velvet_note','FR','France',20877],['comet_hee','ES','Spain',18240],['polar_light','TH','Thailand',15602],['echo_garden','CL','Chile',12989]];
+  window.lbTab=function(b,i){ document.querySelectorAll('#lb-tabs .tab').forEach(function(t){ t.classList.remove('active'); }); b.classList.add('active'); renderLBP(i); };
+  function renderLBP(mode){ var el=document.getElementById('lb-full'); if(!el) return; mode=mode||0; var rows=LB.slice();
+    if(mode===1) rows=CB.slice().sort(function(a,b){return b[2]-a[2];}).map(function(c){ return [c[1],'',c[1],c[2]]; }).concat(LB.slice(5,10).map(function(r){ return [r[2],'',r[2],r[3]*9]; }));
+    if(mode===2) rows=LB.map(function(r,i){ return [r[0],r[1],r[2],60-i*5]; }); var u=mode===2?' 🔥':'';
+    var pod='<div class="lb-pod">'+[1,0,2].map(function(i){ var r=rows[i]; return '<div class="'+(i===0?'p1':'')+'"><div class="av" style="background:'+AVC[i]+'">'+r[0][0].toUpperCase()+'</div><b>'+r[0]+'</b><small>'+r[2]+'</small><em>'+fmt(r[3])+u+'</em></div>'; }).join('')+'</div>';
+    el.className='lb-big'; el.innerHTML=pod+rows.slice(3,10).map(function(r,i){ return '<div class="lb-row"><span class="rk">'+(i+4)+'</span><span class="av" style="background:'+AVC[(i+3)%8]+'">'+r[0][0].toUpperCase()+'</span><span class="nm">'+r[0]+' <span class="ct">· '+r[2]+'</span></span><em>'+fmt(r[3])+u+'</em></div>'; }).join(''); }
+
+  /* NOTICIAS (línea de tiempo, editables) */
+  var NEWS=[
+   {c:'feature',d:'2026-12-05',t:'Welcome to Heaven: a new look for EVANcharts',x:'EVANcharts now has a sky of its own: golden halo, angel wings, falling feathers and a new Heaven theme. Pick your favourite theme from the menu in the top bar.'},
+   {c:'feature',d:'2026-12-05',t:'Heaven page: wings, clouds, climb, wall and badges',x:'New demo sections show where the EVERS community is heading: wings that grow with your streams, searchable playlist clouds, a country climb, a feather wall and halo badges.'},
+   {c:'update',d:'2026-12-05',t:'Step-by-step streaming guides',x:'New guides explain how to get started and how to stream on Spotify, Apple Music and YouTube the right way.'}];
+  var nwF='all';
+  window.nwFilter=function(b){ document.querySelectorAll('#nw-tabs .tab').forEach(function(t){ t.classList.remove('active'); }); b.classList.add('active'); nwF=b.dataset.f; renderNews(); };
+  function renderNews(){ var el=document.getElementById('nw-list'); if(!el) return; var loc=currentLang==='es'?'es':currentLang==='ko'?'ko':'en';
+    var list=NEWS.filter(function(n){ return nwF==='all'||n.c===nwF; });
+    el.innerHTML=list.length?list.map(function(n){ var d=new Date(n.d+'T12:00:00').toLocaleDateString(loc,{year:'numeric',month:'long',day:'numeric'});
+      return '<div class="tl-item"><i class="tl-dot"></i><div class="tl-card"><div class="nc-meta"><span class="nc-badge '+n.c+'">'+UT('nw_b_'+n.c)+'</span><span>'+d+'</span></div><h3>'+n.t+'</h3><p>'+n.x+'</p></div></div>'; }).join(''):'<p class="mut">'+UT('nw_empty')+'</p>'; }
+
+  /* idioma: refrescar listas y placeholders */
+  function phs(){ document.querySelectorAll('[data-ph]').forEach(function(e){ e.placeholder=UT(e.dataset.ph); }); }
+  var _sl=window.setLang; window.setLang=function(l){ _sl(l); phs(); renderNews(); renderClouds(); renderBadges(); };
+  phs(); renderWings(); renderClouds(); buildClimb(); tick(); renderBadges(); initCard(); renderLBP(0); renderNews();
+  addWish(WS[0],false); setTimeout(function(){ addWish(WS[1],false); },900);
 })();
 
 </script>
