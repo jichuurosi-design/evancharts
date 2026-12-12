@@ -8,7 +8,50 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23c8a84b' stroke='%238a6f28' stroke-width='0.7' stroke-linejoin='round' d='M12 1.6l2.95 6.53 7.15.72-5.4 4.83 1.6 7.02L12 17.05l-6.3 3.65 1.6-7.02-5.4-4.83 7.15-.72z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ▶ Después de desplegar el Worker, pega aquí su URL, ej: "https://evers-api.TU-USUARIO.workers.dev" */
+window.EVER_API = "";
+</script>
+<script>
+/* Adaptador: la página sigue usando sb.from(...) como con Supabase, pero habla con tu Worker de Cloudflare */
+(function(){
+  var TK='evers_admin_token';
+  function base(){ return (window.EVER_API||'').replace(/\/$/,''); }
+  function tok(){ try{ return sessionStorage.getItem(TK)||''; }catch(e){ return ''; } }
+  function Q(t){ this.q={t:t,o:'select',c:'*',f:[],ord:[],lim:null,one:null,v:null,oc:null,ret:false}; }
+  var P=Q.prototype;
+  P.select=function(c){ if(this.q.o==='select') this.q.c=c||'*'; else this.q.ret=true; return this; };
+  P.insert=function(v){ this.q.o='insert'; this.q.v=v; return this; };
+  P.update=function(v){ this.q.o='update'; this.q.v=v; return this; };
+  P.upsert=function(v,opt){ this.q.o='upsert'; this.q.v=v; if(opt&&opt.onConflict) this.q.oc=opt.onConflict; return this; };
+  P.delete=function(){ this.q.o='delete'; return this; };
+  ['eq','neq','lt','gt','lte','gte','in'].forEach(function(op){ P[op]=function(c,v){ this.q.f.push([op,c,v]); return this; }; });
+  P.order=function(c,o){ this.q.ord.push([c,!(o&&o.ascending===false)]); return this; };
+  P.limit=function(n){ this.q.lim=n; return this; };
+  P.single=function(){ this.q.one='single'; return this; };
+  P.maybeSingle=function(){ this.q.one='maybe'; return this; };
+  P.then=function(ok,ko){ return exec(this.q).then(ok,ko); };
+  function exec(q){
+    if(!base()) return Promise.resolve({data:null,error:{message:'API no configurada: pega la URL de tu Worker en EVER_API'}});
+    var h={'Content-Type':'application/json'}, t=tok(); if(t) h.Authorization='Bearer '+t;
+    return fetch(base()+'/api/q',{method:'POST',headers:h,body:JSON.stringify(q)})
+      .then(function(r){ return r.json(); })
+      .catch(function(e){ return {data:null,error:{message:String(e.message||e)}}; });
+  }
+  window.supabase={ createClient:function(){ return {
+    from:function(t){ return new Q(t); },
+    login:function(pw){
+      if(!base()) return Promise.resolve(false);
+      return fetch(base()+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})})
+        .then(function(r){ return r.json(); })
+        .then(function(j){ if(j&&j.data&&j.data.token){ try{ sessionStorage.setItem(TK,j.data.token); }catch(e){} return true; } return false; })
+        .catch(function(){ return false; });
+    },
+    logout:function(){ try{ sessionStorage.removeItem(TK); }catch(e){} }
+  }; } };
+})();
+
+</script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 /* ========== EVANCHARTS — LUXURY EDITORIAL REDESIGN ========== */
@@ -1228,6 +1271,15 @@ u{ text-decoration:none; }
 
 .feat-list{ display:grid; grid-template-columns:1fr 1fr; gap:1.8rem 2rem; } .fl{ border-left:1px solid var(--border-hi); padding-left:1rem; }
 .fl h4{ font-size:.85rem; color:var(--cream); margin-bottom:.35rem; } .fl p{ font-size:.78rem; color:var(--cream-dim); line-height:1.6; }
+
+/* ── Conectar ListenBrainz ── */
+.lbz{ margin-top:1.6rem; padding:1.3rem 1.4rem; text-align:left; border-radius:22px 22px 22px 6px; background:var(--glass); border:1px solid var(--border-hi); backdrop-filter:blur(14px); box-shadow:0 0 40px -16px var(--gold-glow); }
+.lbz h4{ font:600 1rem 'Space Grotesk',sans-serif; color:var(--cream); margin-bottom:.3rem; } .lbz p{ font-size:.78rem; color:var(--cream-dim); line-height:1.6; margin-bottom:.9rem; }
+.lbz-row{ display:flex; gap:.5rem; margin-bottom:.7rem; } .lbz-row .input{ border-radius:999px; padding:.6rem 1.1rem; }
+.lbz-ck{ display:flex; gap:.55rem; align-items:flex-start; font-size:.68rem; color:var(--cream-dim); line-height:1.5; margin-bottom:.8rem; cursor:pointer; } .lbz-ck input{ margin-top:.15rem; accent-color:var(--gold); }
+.lbz small{ display:block; margin-top:.7rem; } .lbz small a{ color:var(--gold); cursor:pointer; text-decoration:underline; }
+.lbz-me{ display:flex; align-items:center; flex-wrap:wrap; gap:.7rem; font-size:.85rem; color:var(--cream); } .lbz-me b{ color:var(--gold-light); font-family:'Space Grotesk',sans-serif; } .lbz-me span.n{ font:700 1.2rem 'Space Grotesk',sans-serif; color:var(--gold); }
+.lbz-msg{ min-height:1.1rem; margin-top:.7rem; font-size:.72rem; color:#fb7185; } .lbz-msg.ok{ color:#34d399; }
 </style>
 <script>try{var __t=localStorage.getItem("EVANchartsTeam_theme")||"heaven";if(__t==="universe")__t="heaven";if(__t!=="black")document.documentElement.setAttribute("data-theme",__t);}catch(e){}</script>
 <body>
@@ -1260,6 +1312,7 @@ u{ text-decoration:none; }
         <button type="button" onclick="openGuide('g-spotify')">Spotify</button>
         <button type="button" onclick="openGuide('g-apple')">Apple Music</button>
         <button type="button" onclick="openGuide('g-youtube')">YouTube</button>
+        <button type="button" onclick="openGuide('g-listenbrainz')" data-lang="dd_lbz">ListenBrainz</button>
         <button type="button" onclick="openGuide('g-lbs')" data-lang="dd_lbs">Leaderboards</button>
         <button type="button" onclick="openGuide('g-fair')" data-lang="dd_fair">Fair play</button>
       </div></div>
@@ -1655,7 +1708,7 @@ u{ text-decoration:none; }
           onfocus="this.style.borderColor='var(--primary-red)'" onblur="this.style.borderColor='var(--border-dim)'"></textarea>
         <div style="display:flex;gap:0.7rem;align-items:center;flex-wrap:wrap;margin-top:0.7rem">
           <button class="btn" onclick="processPaste()">● Procesar</button>
-          <button class="btn" id="paste-save-btn" onclick="savePasteData()" style="display:none;background:#1a5c2e">💾 Guardar en Supabase</button>
+          <button class="btn" id="paste-save-btn" onclick="savePasteData()" style="display:none;background:#1a5c2e">💾 Guardar</button>
           <button class="btn btn-ghost btn-sm" onclick="clearPaste()">✕ Limpiar</button>
           <button class="btn btn-danger btn-sm" onclick="deleteAllSongs()" style="margin-left:auto">🗑️ Eliminar todas las canciones</button>
           <span id="paste-status" style="font-size:0.75rem;color:var(--text-muted)"></span>
@@ -1676,7 +1729,7 @@ u{ text-decoration:none; }
             </table>
           </div>
           <div style="display:flex;gap:0.7rem;margin-top:0.8rem;flex-wrap:wrap;align-items:center">
-            <button class="btn" onclick="savePasteData()">💾 Guardar en Supabase</button>
+            <button class="btn" onclick="savePasteData()">💾 Guardar</button>
           </div>
           <div id="paste-save-status" style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem"></div>
         </div>
@@ -1743,7 +1796,7 @@ u{ text-decoration:none; }
             </table>
           </div>
           <div style="display:flex;gap:0.7rem;margin-top:0.8rem">
-            <button class="btn" onclick="saveAlbumsPasteData()">💾 Guardar en Supabase</button>
+            <button class="btn" onclick="saveAlbumsPasteData()">💾 Guardar</button>
           </div>
           <div id="paste-albums-save-status" style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem"></div>
         </div>
@@ -1880,7 +1933,7 @@ u{ text-decoration:none; }
     </div>
 
     <!-- Configuración -->
-    <div class="admin-section" id="tab-config"><div class="admin-card"><h3>Textos del hero</h3><div class="form-group"><label>Tag</label><input class="input" id="cfg-hero_tag" placeholder="EVAN // SOLO ERA ..."></div><div class="form-group"><label>Texto debut</label><input class="input" id="cfg-debut_text" placeholder="Lee Heeseung · Solo Era"></div><div class="form-group"><label>🖼️ Imagen de fondo del hero (URL)</label><input class="input" id="cfg-hero_bg_url" placeholder="https://...jpg"><p style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem">Pega la URL directa de la imagen. Recomendado: 1920x1080px o más. Puedes subir a <a href="https://imgbb.com" target="_blank" style="color:var(--primary-red)">imgbb.com</a> gratis.</p></div><div id="hero-bg-preview" style="display:none;margin-top:0.8rem;border-radius:12px;overflow:hidden;border:1px solid var(--border-dim);max-height:160px"><img id="hero-bg-img-preview" style="width:100%;height:160px;object-fit:cover;object-position:top" src="" alt="preview"></div><button class="btn btn-ghost btn-sm" style="margin-top:0.6rem" onclick="previewHeroBg()">👁️ Previsualizar</button></div><div class="admin-card"><h3>🎬 Video de fondo del hero (opcional)</h3><div class="form-group"><label>Video (URL directa .mp4)</label><input class="input" id="cfg-hero_bg_video_url" placeholder="https://.../fondo.mp4"><p style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem">Si pones un video, se reproduce en loop y silenciado sobre la imagen de fondo. Recomendado: clip corto de ~30s, formato MP4 (H.264), peso liviano (idealmente menos de 15-20MB) para que cargue rápido. Deja el campo vacío para usar solo la imagen. Puedes alojar el archivo en <a href="https://supabase.com" target="_blank" style="color:var(--primary-red)">Supabase Storage</a>, Cloudinary o cualquier host que te dé un link directo al .mp4. ⚠️ Si usás Supabase Storage, asegurate de usar el link <strong>público</strong> (contiene <code>/object/public/</code>) y no uno <strong>firmado</strong> (contiene <code>/object/sign/</code> y <code>?token=</code>), porque los firmados expiran y el video deja de verse pasado un tiempo. Y no te olvides de tocar "Guardar configuración" abajo — "Previsualizar" solo te muestra el cambio a vos, no lo guarda para los demás.</p></div><div id="hero-bg-video-preview" style="display:none;margin-top:0.8rem;border-radius:12px;overflow:hidden;border:1px solid var(--border-dim);max-height:160px"><video id="hero-bg-video-preview-el" style="width:100%;height:160px;object-fit:cover" muted loop autoplay playsinline></video></div><button class="btn btn-ghost btn-sm" style="margin-top:0.6rem" onclick="previewHeroVideo()">👁️ Previsualizar</button><button class="btn btn-ghost btn-sm" style="margin-top:0.6rem" onclick="clearHeroVideo()">🗑️ Quitar video</button></div><div class="admin-card"><h3>🎉 Anuncio de nueva era (mensajes flotantes)</h3><div class="form-group"><label>Nombre de la era / canción</label><input class="input" id="cfg-era_announcement" placeholder="DEATH OF ME"></div><div class="form-group"><label>Color de acento (hex)</label><input class="input" id="cfg-era_color" placeholder="#60a5fa"><p style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem">Color de las burbujas y del título grande, para que combine con la era (ej: celeste #60a5fa para "Death of Me"). Dejalo vacío para usar el rojo del sitio por defecto.</p></div><p style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem">Cuando pongas un texto acá y guardes, a cada visitante le va a aparecer una animación con mensajes flotantes anunciando esta nueva era la primera vez que entre (no se repite en cada recarga, solo cuando el texto es distinto al que ya vieron). Dejá el campo de texto vacío y guardá para desactivarlo. Usá <button type="button" class="btn btn-ghost btn-sm" style="padding:0.2rem 0.6rem;font-size:0.65rem" onclick="previewEraAnnouncement()">👁️ Previsualizar</button> para verlo sin esperar a que se guarde.</p></div><div class="admin-card"><h3>Links sociales</h3><div class="form-group"><label>🎵 Spotify URL</label><input class="input" id="cfg-spotify_url"></div><div class="form-group"><label>▶ YouTube</label><input class="input" id="cfg-youtube_url"></div><div class="form-group"><label>🎶 Apple Music</label><input class="input" id="cfg-applemusic_url"></div><div class="form-group"><label>💬 Weverse</label><input class="input" id="cfg-weverse_url"></div><div class="form-group"><label>📸 Instagram</label><input class="input" id="cfg-instagram_url"></div><div class="form-group"><label>🐦 Twitter/X</label><input class="input" id="cfg-twitter_url"></div><button class="btn" onclick="saveConfig()">Guardar configuración</button></div></div>
+    <div class="admin-section" id="tab-config"><div class="admin-card"><h3>Textos del hero</h3><div class="form-group"><label>Tag</label><input class="input" id="cfg-hero_tag" placeholder="EVAN // SOLO ERA ..."></div><div class="form-group"><label>Texto debut</label><input class="input" id="cfg-debut_text" placeholder="Lee Heeseung · Solo Era"></div><div class="form-group"><label>🖼️ Imagen de fondo del hero (URL)</label><input class="input" id="cfg-hero_bg_url" placeholder="https://...jpg"><p style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem">Pega la URL directa de la imagen. Recomendado: 1920x1080px o más. Puedes subir a <a href="https://imgbb.com" target="_blank" style="color:var(--primary-red)">imgbb.com</a> gratis.</p></div><div id="hero-bg-preview" style="display:none;margin-top:0.8rem;border-radius:12px;overflow:hidden;border:1px solid var(--border-dim);max-height:160px"><img id="hero-bg-img-preview" style="width:100%;height:160px;object-fit:cover;object-position:top" src="" alt="preview"></div><button class="btn btn-ghost btn-sm" style="margin-top:0.6rem" onclick="previewHeroBg()">👁️ Previsualizar</button></div><div class="admin-card"><h3>🎬 Video de fondo del hero (opcional)</h3><div class="form-group"><label>Video (URL directa .mp4)</label><input class="input" id="cfg-hero_bg_video_url" placeholder="https://.../fondo.mp4"><p style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem">Si pones un video, se reproduce en loop y silenciado sobre la imagen de fondo. Recomendado: clip corto de ~30s, formato MP4 (H.264), peso liviano (idealmente menos de 15-20MB) para que cargue rápido. Deja el campo vacío para usar solo la imagen. Puedes alojar el archivo en <a href="https://developers.cloudflare.com/r2/" target="_blank" style="color:var(--primary-red)">Cloudflare R2</a>, Cloudinary o cualquier host que te dé un link directo al .mp4. ⚠️ Usa siempre un link <strong>público y directo</strong> al archivo: los links temporales o firmados expiran y el video deja de verse pasado un tiempo. Y no te olvides de tocar "Guardar configuración" abajo — "Previsualizar" solo te muestra el cambio a vos, no lo guarda para los demás.</p></div><div id="hero-bg-video-preview" style="display:none;margin-top:0.8rem;border-radius:12px;overflow:hidden;border:1px solid var(--border-dim);max-height:160px"><video id="hero-bg-video-preview-el" style="width:100%;height:160px;object-fit:cover" muted loop autoplay playsinline></video></div><button class="btn btn-ghost btn-sm" style="margin-top:0.6rem" onclick="previewHeroVideo()">👁️ Previsualizar</button><button class="btn btn-ghost btn-sm" style="margin-top:0.6rem" onclick="clearHeroVideo()">🗑️ Quitar video</button></div><div class="admin-card"><h3>🎉 Anuncio de nueva era (mensajes flotantes)</h3><div class="form-group"><label>Nombre de la era / canción</label><input class="input" id="cfg-era_announcement" placeholder="DEATH OF ME"></div><div class="form-group"><label>Color de acento (hex)</label><input class="input" id="cfg-era_color" placeholder="#60a5fa"><p style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem">Color de las burbujas y del título grande, para que combine con la era (ej: celeste #60a5fa para "Death of Me"). Dejalo vacío para usar el rojo del sitio por defecto.</p></div><p style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem">Cuando pongas un texto acá y guardes, a cada visitante le va a aparecer una animación con mensajes flotantes anunciando esta nueva era la primera vez que entre (no se repite en cada recarga, solo cuando el texto es distinto al que ya vieron). Dejá el campo de texto vacío y guardá para desactivarlo. Usá <button type="button" class="btn btn-ghost btn-sm" style="padding:0.2rem 0.6rem;font-size:0.65rem" onclick="previewEraAnnouncement()">👁️ Previsualizar</button> para verlo sin esperar a que se guarde.</p></div><div class="admin-card"><h3>Links sociales</h3><div class="form-group"><label>🎵 Spotify URL</label><input class="input" id="cfg-spotify_url"></div><div class="form-group"><label>▶ YouTube</label><input class="input" id="cfg-youtube_url"></div><div class="form-group"><label>🎶 Apple Music</label><input class="input" id="cfg-applemusic_url"></div><div class="form-group"><label>💬 Weverse</label><input class="input" id="cfg-weverse_url"></div><div class="form-group"><label>📸 Instagram</label><input class="input" id="cfg-instagram_url"></div><div class="form-group"><label>🐦 Twitter/X</label><input class="input" id="cfg-twitter_url"></div><button class="btn" onclick="saveConfig()">Guardar configuración</button></div></div>
 
     <!-- Imágenes -->
     <div class="admin-section" id="tab-images">
@@ -1917,6 +1970,20 @@ u{ text-decoration:none; }
         <div class="wg-stat"><b id="wgN">7</b> <span data-lang="wg_feathers">feathers</span> · <span data-lang="wg_level">level</span> <strong id="wgLv">Cherub</strong></div>
         <input type="range" id="wgRange" min="0" max="24000" step="500" value="7000" aria-label="streams">
         <small class="mut" data-lang="wg_try">Try it: drag to simulate your streams (demo)</small>
+        <div class="lbz" id="lbzBox">
+          <h4 data-lang="ln_title">Connect your streams</h4>
+          <p data-lang="ln_lead">Link your ListenBrainz to count your EVAN streams. Your wings grow with every play, and you appear in the Hall of Halos.</p>
+          <div id="lbzForm">
+            <div class="lbz-row"><input id="lbzUser" class="input" maxlength="15" data-ph="ln_ph" placeholder="ListenBrainz username" autocomplete="off"><input id="lbzCountry" class="input" maxlength="2" data-ph="ln_country" placeholder="EC" autocomplete="off" style="max-width:76px;text-transform:uppercase"></div>
+            <label class="lbz-ck"><input type="checkbox" id="lbzOk"><span data-lang="ln_consent">I agree to show my ListenBrainz username and my EVAN play count publicly. I can disconnect at any time.</span></label>
+            <button class="btn" type="button" onclick="lbzLink()" data-lang="ln_connect">Connect</button>
+            <small><a onclick="openGuide('g-listenbrainz')" data-lang="ln_how">How do I connect Spotify to ListenBrainz?</a></small>
+          </div>
+          <div class="lbz-me" id="lbzMe" style="display:none"><b id="lbzMeName"></b><span class="n" id="lbzMeStreams">0</span><span data-lang="ln_streams">EVAN streams</span>
+            <button class="btn btn-ghost btn-sm" type="button" onclick="lbzRefresh()" data-lang="ln_refresh">Update</button>
+            <button class="btn btn-ghost btn-sm" type="button" onclick="lbzUnlink()" data-lang="ln_unlink">Disconnect</button></div>
+          <div class="lbz-msg" id="lbzMsg"></div>
+        </div>
       </div>
       <div class="feat-list">
         <div class="fl"><h4 data-lang="wg_f1_t">Feather count</h4><p data-lang="wg_f1_d">Your own streams across every platform, turned into feathers.</p></div>
@@ -1983,7 +2050,7 @@ u{ text-decoration:none; }
 <!-- ═════════ HALOS (ranking) ═════════ -->
 <div id="leaderboard" class="page">
   <section class="ex head">
-    <div class="ex-eyebrow">● LIVE</div><h2 data-lang="lbp_title">Hall of Halos</h2><p class="ex-lead" data-lang="lbp_lead">See which EVERS are shining brightest. Values are demo until the community starts tracking.</p>
+    <div class="ex-eyebrow">● LIVE</div><h2 data-lang="lbp_title">Hall of Halos</h2><p class="ex-lead" data-lang="lbp_lead">See which EVERS are shining brightest.</p>
     <div class="tabs" id="lb-tabs"><button class="tab active" type="button" onclick="lbTab(this,0)" data-lang="lbp_t1">Global</button><button class="tab" type="button" onclick="lbTab(this,1)" data-lang="lbp_t2">By country</button><button class="tab" type="button" onclick="lbTab(this,2)" data-lang="lbp_t3">Streaks</button></div>
     <div id="lb-full"></div><small class="mut" data-lang="bt_note">Demo values. Live rankings will appear once Country Battles begin.</small>
   </section>
@@ -2013,6 +2080,7 @@ u{ text-decoration:none; }
       <div class="acc" id="g-spotify"><button type="button" onclick="accToggle(this)"><span data-lang="g2_t">Spotify</span><i>＋</i></button><div class="acc-b"><p data-lang="g2_d">Use the official artist page and playlists, keep the sound on and let each song play past 30 seconds so it counts. Follow EVAN and save the songs to your library.</p></div></div>
       <div class="acc" id="g-apple"><button type="button" onclick="accToggle(this)"><span data-lang="g3_t">Apple Music</span><i>＋</i></button><div class="acc-b"><p data-lang="g3_d">Add songs to your library and playlists, play them from start to finish on your own account, and check the charts page to see where EVAN is charting.</p></div></div>
       <div class="acc" id="g-youtube"><button type="button" onclick="accToggle(this)"><span data-lang="g4_t">YouTube</span><i>＋</i></button><div class="acc-b"><p data-lang="g4_d">Watch official videos in full on the official channel while logged in, and like and comment. Share the links with friends so more people can enjoy them.</p></div></div>
+      <div class="acc" id="g-listenbrainz"><button type="button" onclick="accToggle(this)"><span data-lang="g7_t">Connect ListenBrainz</span><i>＋</i></button><div class="acc-b"><p data-lang="g7_d">1) Create a free account at listenbrainz.org. 2) In your ListenBrainz settings, connect Spotify. 3) Come back to the Heaven page, type your ListenBrainz username, accept and press Connect.</p></div></div>
       <div class="acc" id="g-lbs"><button type="button" onclick="accToggle(this)"><span data-lang="g5_t">Leaderboards</span><i>＋</i></button><div class="acc-b"><p data-lang="g5_d">Leaderboards show demo values for now. When the community starts tracking, you will find global, country and streak rankings here.</p></div></div>
       <div class="acc" id="g-fair"><button type="button" onclick="accToggle(this)"><span data-lang="g6_t">Fair play</span><i>＋</i></button><div class="acc-b"><p data-lang="g6_d">Stream only with your own accounts. Bots, fake accounts and VPN farms go against the rules of every platform and can get streams removed.</p></div></div>
     </div>
@@ -2024,8 +2092,8 @@ u{ text-decoration:none; }
 
 <script>
 const { createClient } = supabase;
-const sb = createClient('https://zvgyomaewqnzmwhzwspc.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2Z3lvbWFld3Fuem13aHp3c3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3ODEwNzYsImV4cCI6MjA5NTM1NzA3Nn0.kM6UtBbRmzO4jxLrzhM5qAtV3Q6TLpccUxcfRrtqcS4');
-const ADMIN_PASS = '@Evan152026';
+const sb = createClient();
+/* La contraseña del admin ya no vive en la página: se valida en el servidor */
 let isAdmin = false;
 
 // Helper functions
@@ -2531,7 +2599,7 @@ async function deleteAlbum(id) {
 }
 
 // ========== YOUTUBE API (todo tu código original, sin modificaciones) ==========
-const YT_API_KEY    = 'AIzaSyBIv_PcUf_kr3fmMFgcxKucOOGCTSJPv4U';
+const EVER_YT = () => (window.EVER_API||'').replace(/\/$/,'');
 const YT_CHANNEL_ID = 'UCZ2HxqOVq5Hm9jjgWxCBweQ'; // @h_evva_n
 const YT_VIDEO_IDS = [
   { id: "BXwL-cBVXDQ", title: "EVAN (에반) 'Overflow' Lyric Video | 전하지 못할 네게 이 편지를 써봐" },
@@ -2560,7 +2628,7 @@ function isLocalFile() { return location.protocol === 'file:'; }
 async function fetchYTChannel() {
   if (isLocalFile()) return null;
   try {
-    const url = `https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${YT_CHANNEL_ID}&key=${YT_API_KEY}`;
+    const url = `${EVER_YT()}/api/yt/channel`;
     const res = await fetch(url);
     if (!res.ok) throw new Error('HTTP '+res.status);
     const data = await res.json();
@@ -2572,7 +2640,7 @@ async function fetchYTChannel() {
 async function fetchYTVideos(ids) {
   if (isLocalFile()) return [];
   try {
-    const url = `https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=${ids.join(',')}&key=${YT_API_KEY}`;
+    const url = `${EVER_YT()}/api/yt/videos?ids=${ids.join(',')}`;
     const res = await fetch(url);
     if (!res.ok) throw new Error('Videos API ' + res.status);
     const data = await res.json();
@@ -2635,7 +2703,7 @@ async function loadYTDataPublic() {
     if(!vids||!vids.length){ document.getElementById('yt-videos-container').innerHTML='<div class="empty"><p>No hay videos registrados.</p></div>'; return; }
     let h=`<table class="yt-video-table"><thead><tr><th>VIDEO</th><th>TOTAL VIEWS</th><th>+24H</th><th>LIKES</th></tr></thead><tbody>`;
     vids.forEach(v=>{ h+=`<tr><td class="yt-video-title">${v.title}</td><td>${fmt(v.total_views)}</td><td style="color:#4ade80">+${fmt(v.daily_views)}</td><td>${fmt(v.likes)}</td>`; });
-    h+=`</tbody></table><p style="font-size:0.7rem;color:var(--text-muted);margin-top:0.5rem">⚠️ YouTube API no disponible — datos Supabase</p>`;
+    h+=`</tbody></table><p style="font-size:0.7rem;color:var(--text-muted);margin-top:0.5rem">⚠️ YouTube API no disponible — datos guardados</p>`;
     document.getElementById('yt-videos-container').innerHTML=h; return;
   }
   const apiMap = {};
@@ -2906,7 +2974,7 @@ async function loadSpChartsPublic() {
     const now = new Date();
     document.getElementById('spUpdatedTime').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
     if (error) {
-      wrap.innerHTML = `<div class="sp-empty">⚠️ Tabla sp_charts no creada aún. Créala en Supabase con el SQL del setup.</div>`;
+      wrap.innerHTML = `<div class="sp-empty">⚠️ Tabla sp_charts no creada aún. Ejecuta schema.sql en tu base de datos D1.</div>`;
       return;
     }
     if (!data || data.length === 0) {
@@ -2961,7 +3029,7 @@ async function loadSpChartsPublic() {
     wrap.innerHTML = html;
   } catch(e) {
     console.error('SpCharts error:', e);
-    wrap.innerHTML = `<div class="sp-empty">⚠️ Error cargando charts. Verifica la tabla sp_charts en Supabase.</div>`;
+    wrap.innerHTML = `<div class="sp-empty">⚠️ Error cargando charts. Verifica la tabla sp_charts en D1.</div>`;
   }
 }
 
@@ -2971,7 +3039,7 @@ async function loadAdminSpCharts() {
   if (!container) return;
   const { data, error } = await sb.from('sp_charts').select('*').order('chart_type').order('region').order('rank_position');
   if (error) {
-    container.innerHTML = '<p style="color:var(--text-muted);font-size:0.8rem">⚠️ Tabla sp_charts no encontrada. Créala en Supabase con el SQL del setup.</p>';
+    container.innerHTML = '<p style="color:var(--text-muted);font-size:0.8rem">⚠️ Tabla sp_charts no encontrada. Ejecuta schema.sql en tu base de datos D1.</p>';
     return;
   }
   if (!data || data.length === 0) {
@@ -3042,7 +3110,7 @@ async function deleteSpChartEntry(id) {
 function openAdminLogin(){ if(isAdmin){ openAdminPanel(); return; } document.getElementById('admin-overlay').classList.add('open'); }
 function closeAdminLogin(e){ if(e&&e.target!==document.getElementById('admin-overlay')) return; document.getElementById('admin-overlay').classList.remove('open'); document.getElementById('admin-pass').value=''; document.getElementById('login-error').style.display='none'; }
 function togglePassVis(){ let i=document.getElementById('admin-pass'); i.type=i.type==='password'?'text':'password'; }
-function checkAdmin(){ let val=document.getElementById('admin-pass').value; if(val===ADMIN_PASS){ isAdmin=true; document.getElementById('admin-overlay').classList.remove('open'); document.getElementById('admin-dot').classList.add('on'); document.getElementById('admin-label').style.display='inline'; showToast('Bienvenido al panel oscuro'); openAdminPanel(); } else { document.getElementById('login-error').style.display='block'; setTimeout(()=>document.getElementById('login-error').style.display='none',2500); } }
+async function checkAdmin(){ let val=document.getElementById('admin-pass').value; const ok=await sb.login(val); if(ok){ isAdmin=true; document.getElementById('admin-overlay').classList.remove('open'); document.getElementById('admin-dot').classList.add('on'); document.getElementById('admin-label').style.display='inline'; showToast('Bienvenido al panel oscuro'); openAdminPanel(); } else { document.getElementById('login-error').style.display='block'; setTimeout(()=>document.getElementById('login-error').style.display='none',2500); } }
 function openAdminPanel(){ document.getElementById('admin-panel').classList.add('open'); loadAdminData(); }
 function closeAdmin(){ document.getElementById('admin-panel').classList.remove('open'); }
 function showPage(id,el){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active')); if(el) el.classList.add('active'); document.getElementById('nav-links').classList.remove('open'); window.scrollTo(0,0); }
@@ -3553,7 +3621,7 @@ async function loadAppleMusic(forceRefresh = false) {
 
     if (error) {
       document.getElementById('apple-top-songs').innerHTML =
-        `<div class="apple-empty">⚠️ Crea la tabla <code>apple_charts</code> en Supabase.<br>
+        `<div class="apple-empty">⚠️ Crea la tabla <code>apple_charts</code> en D1 (schema.sql).<br>
         <span style="font-size:0.72rem">${error.message}</span></div>`;
     } else {
       renderAppleTopSongs(songs || []);
@@ -3683,6 +3751,26 @@ let tap=0, timer; document.querySelector('.nav-logo').addEventListener('click',(
 // ===== LANGUAGE SYSTEM =====
 const TRANSLATIONS = {
   en: {
+    ln_title: "Connect your streams",
+    ln_lead: "Link your ListenBrainz to count your EVAN streams. Your wings grow with every play, and you appear in the Hall of Halos.",
+    ln_ph: "ListenBrainz username",
+    ln_country: "EC",
+    ln_consent: "I agree to show my ListenBrainz username and my EVAN play count publicly. I can disconnect at any time.",
+    ln_connect: "Connect",
+    ln_how: "How do I connect Spotify to ListenBrainz?",
+    ln_streams: "EVAN streams",
+    ln_refresh: "Update",
+    ln_unlink: "Disconnect",
+    ln_ok: "Done! Your streams are connected.",
+    ln_pending: "Connected! ListenBrainz is still calculating your statistics, so your streams will appear soon.",
+    ln_removed: "Disconnected. Your data was deleted.",
+    ln_noapi: "The server is not connected yet.",
+    ln_need: "Type your ListenBrainz username.",
+    ln_consent_need: "Please accept the consent box.",
+    ln_confirm: "Disconnect and delete your data?",
+    dd_lbz: "ListenBrainz",
+    g7_t: "Connect ListenBrainz",
+    g7_d: "1) Create a free account at listenbrainz.org. 2) In your ListenBrainz settings, look for the option to connect music services and connect Spotify, so ListenBrainz saves what you play. Spotify only shares your most recent plays, so connect before you stream. 3) ListenBrainz shows listening statistics publicly; the site only reads that public data. 4) Come back to the Heaven page, type your ListenBrainz username, accept and press Connect. Only plays made after connecting are counted, and ListenBrainz recalculates its statistics from time to time, so your number can take a while to move.",
     nav_news: "News",
     nav_guides: "Guides",
     dd_features: "Features",
@@ -3696,7 +3784,7 @@ const TRANSLATIONS = {
     sh_create: "CREATE YOUR CARD",
     sh_note: "Save as an image or share straight to your favourite apps.",
     lbp_title: "Hall of Halos",
-    lbp_lead: "See which EVERS are shining brightest. Values are demo until the community starts tracking.",
+    lbp_lead: "See which EVERS are shining brightest.",
     lbp_t1: "Global",
     lbp_t2: "By country",
     lbp_t3: "Streaks",
@@ -3819,6 +3907,26 @@ const TRANSLATIONS = {
     admin_btn: '⚙️ Admin',
   },
   es: {
+    ln_title: "Conecta tus streams",
+    ln_lead: "Vincula tu ListenBrainz para contar tus streams de EVAN. Tus alas crecen con cada reproducción y apareces en el Salón de Halos.",
+    ln_ph: "Usuario de ListenBrainz",
+    ln_country: "EC",
+    ln_consent: "Acepto mostrar públicamente mi usuario de ListenBrainz y mi conteo de reproducciones de EVAN. Puedo desconectarme cuando quiera.",
+    ln_connect: "Conectar",
+    ln_how: "¿Cómo conecto Spotify a ListenBrainz?",
+    ln_streams: "streams de EVAN",
+    ln_refresh: "Actualizar",
+    ln_unlink: "Desconectar",
+    ln_ok: "¡Listo! Tus streams están conectados.",
+    ln_pending: "¡Conectado! ListenBrainz aún está calculando tus estadísticas, así que tus streams aparecerán pronto.",
+    ln_removed: "Desconectado. Tus datos fueron borrados.",
+    ln_noapi: "El servidor aún no está conectado.",
+    ln_need: "Escribe tu usuario de ListenBrainz.",
+    ln_consent_need: "Marca la casilla de consentimiento.",
+    ln_confirm: "¿Desconectar y borrar tus datos?",
+    dd_lbz: "ListenBrainz",
+    g7_t: "Conectar ListenBrainz",
+    g7_d: "1) Crea una cuenta gratis en listenbrainz.org. 2) En los ajustes de ListenBrainz busca la opción para conectar servicios de música y conecta Spotify, para que ListenBrainz guarde lo que escuchas. Spotify solo comparte tus reproducciones más recientes, así que conéctalo antes de hacer streaming. 3) ListenBrainz muestra las estadísticas de escucha de forma pública; el sitio solo lee esos datos públicos. 4) Vuelve a la página Cielo, escribe tu usuario de ListenBrainz, acepta y pulsa Conectar. Solo cuentan las reproducciones hechas después de conectar, y ListenBrainz recalcula sus estadísticas cada cierto tiempo, así que tu número puede tardar en moverse.",
     nav_news: "Noticias",
     nav_guides: "Guías",
     dd_features: "Funciones",
@@ -3832,7 +3940,7 @@ const TRANSLATIONS = {
     sh_create: "CREAR MI TARJETA",
     sh_note: "Guárdala como imagen o compártela directo en tus apps favoritas.",
     lbp_title: "Salón de Halos",
-    lbp_lead: "Mira qué EVERS brillan más. Los valores son de demostración hasta que la comunidad empiece a registrar.",
+    lbp_lead: "Mira qué EVERS brillan más.",
     lbp_t1: "Global",
     lbp_t2: "Por país",
     lbp_t3: "Rachas",
@@ -3955,6 +4063,26 @@ const TRANSLATIONS = {
     admin_btn: '⚙️ Admin',
   },
   ko: {
+    ln_title: "Connect your streams",
+    ln_lead: "Link your ListenBrainz to count your EVAN streams. Your wings grow with every play, and you appear in the Hall of Halos.",
+    ln_ph: "ListenBrainz username",
+    ln_country: "EC",
+    ln_consent: "I agree to show my ListenBrainz username and my EVAN play count publicly. I can disconnect at any time.",
+    ln_connect: "Connect",
+    ln_how: "How do I connect Spotify to ListenBrainz?",
+    ln_streams: "EVAN streams",
+    ln_refresh: "Update",
+    ln_unlink: "Disconnect",
+    ln_ok: "Done! Your streams are connected.",
+    ln_pending: "Connected! ListenBrainz is still calculating your statistics, so your streams will appear soon.",
+    ln_removed: "Disconnected. Your data was deleted.",
+    ln_noapi: "The server is not connected yet.",
+    ln_need: "Type your ListenBrainz username.",
+    ln_consent_need: "Please accept the consent box.",
+    ln_confirm: "Disconnect and delete your data?",
+    dd_lbz: "ListenBrainz",
+    g7_t: "Connect ListenBrainz",
+    g7_d: "1) Create a free account at listenbrainz.org. 2) In your ListenBrainz settings, look for the option to connect music services and connect Spotify, so ListenBrainz saves what you play. Spotify only shares your most recent plays, so connect before you stream. 3) ListenBrainz shows listening statistics publicly; the site only reads that public data. 4) Come back to the Heaven page, type your ListenBrainz username, accept and press Connect. Only plays made after connecting are counted, and ListenBrainz recalculates its statistics from time to time, so your number can take a while to move.",
     nav_news: "뉴스",
     nav_guides: "가이드",
     dd_features: "기능",
@@ -3968,7 +4096,7 @@ const TRANSLATIONS = {
     sh_create: "CREATE YOUR CARD",
     sh_note: "Save as an image or share straight to your favourite apps.",
     lbp_title: "헤일로의 전당",
-    lbp_lead: "See which EVERS are shining brightest. Values are demo until the community starts tracking.",
+    lbp_lead: "See which EVERS are shining brightest.",
     lbp_t1: "Global",
     lbp_t2: "By country",
     lbp_t3: "Streaks",
@@ -4227,7 +4355,7 @@ window.wingsSVG=wingsSVG;
 
 </script>
 <script>
-window.__UEN={"nav_news": "News", "nav_guides": "Guides", "dd_features": "Features", "dd_allguides": "All guides", "dd_start": "Getting started", "dd_lbs": "Leaderboards", "dd_fair": "Fair play", "bt_streams": "streams", "bt_note": "Demo values. Live rankings will appear once Country Battles begin.", "ex_soon": "COMING SOON", "sh_create": "CREATE YOUR CARD", "sh_note": "Save as an image or share straight to your favourite apps.", "lbp_title": "Hall of Halos", "lbp_lead": "See which EVERS are shining brightest. Values are demo until the community starts tracking.", "lbp_t1": "Global", "lbp_t2": "By country", "lbp_t3": "Streaks", "nw_title": "EVANcharts News", "nw_lead": "New features, results of our live streaming events, and everything else fans should know.", "nw_all": "All", "nw_event": "Event results", "nw_feature": "New features", "nw_update": "Updates", "nw_news": "News", "nw_b_event": "EVENT RESULTS", "nw_b_feature": "NEW FEATURE", "nw_b_update": "UPDATE", "nw_b_news": "NEWS", "nw_empty": "Nothing here yet.", "gd_title": "Guides", "gd_lead": "Step-by-step help to stream the right way.", "g1_t": "Getting started", "g1_d": "1) Pick your platform: Spotify, Apple Music or YouTube. 2) Log in with your own account and follow EVAN. 3) Save the featured playlists from the Home page to your library. 4) Come back to EVANcharts to check the goals and the charts.", "g2_t": "Spotify", "g2_d": "Use the official artist page and playlists, keep the sound on and let each song play past 30 seconds so it counts. Follow EVAN and save the songs to your library.", "g3_t": "Apple Music", "g3_d": "Add songs to your library and playlists, play them from start to finish on your own account, and check the charts page to see where EVAN is charting.", "g4_t": "YouTube", "g4_d": "Watch official videos in full on the official channel while logged in, and like and comment. Share the links with friends so more people can enjoy them.", "g5_t": "Leaderboards", "g5_d": "Leaderboards show demo values for now. When the community starts tracking, you will find global, country and streak rankings here.", "g6_t": "Fair play", "g6_d": "Stream only with your own accounts. Bots, fake accounts and VPN farms go against the rules of every platform and can get streams removed.", "demo": "DEMO", "nav_heaven": "Heaven", "nav_halos": "Halos", "dd_wings": "Wings", "dd_clouds": "Clouds", "dd_climb": "Country climb", "dd_wall": "Feather wall", "dd_badges": "Badges", "dd_card": "Angel card", "wg_eyebrow": "RISE TOGETHER", "wg_title": "Every stream grows a feather.", "wg_lead": "Stream on any platform and watch your wings fill in. Each 1,000 streams earns a feather, and every level brings you closer to Heaven.", "wg_try": "Try it: drag to simulate your streams (demo)", "wg_feathers": "feathers", "wg_level": "level", "wg_f1_t": "Feather count", "wg_f1_d": "Your own streams across every platform, turned into feathers.", "wg_f2_t": "Choir ranks", "wg_f2_d": "Compare how each streaming service is doing.", "wg_f3_t": "Sky ranking", "wg_f3_d": "See where you fly among EVERS around the world.", "wg_f4_t": "Daily flight", "wg_f4_d": "Stream every day to keep your wings glowing.", "cl_eyebrow": "DRIFT THROUGH THE SKY", "cl_title": "Find your cloud.", "cl_lead": "Browse official playlists, fan-made mixes and goal playlists from EVERS everywhere. Search by name and keep your favourites close.", "cl_search": "Search playlists…", "cl_all": "All", "cl_off": "Official", "cl_fan": "Fan-made", "cl_goal": "Goal", "cl_songs": "songs", "cl_none": "No clouds found.", "cb_eyebrow": "ONE SKY. MANY FLAGS.", "cb_title": "Climb to Heaven's Gate, together.", "cb_lead": "Countries rise side by side toward a shared streaming goal. It's a friendly climb: every country lifts the whole fandom.", "cb_gate": "Heaven's Gate · 1M", "wl_eyebrow": "LEAVE A FEATHER", "wl_title": "Write a wish for EVAN.", "wl_lead": "Type a short message and watch it float up to the sky as a feather. In this demo, wishes stay on your device.", "wl_next": "Next gathering · demo", "wl_d": "days", "wl_h": "hours", "wl_m": "min", "wl_s": "sec", "wl_ph": "Your wish for EVAN…", "wl_send": "Send a feather", "bd_eyebrow": "COLLECT YOUR HALOS", "bd_title": "Badges worth shining for.", "bd_lead": "Earn badges as you stream, join goals and keep your daily flight going. The unlocked and locked badges below are examples.", "b1_t": "First Feather", "b1_d": "Stream your first EVAN song.", "b2_t": "Seven-Day Flight", "b2_d": "Stream 7 days in a row.", "b3_t": "Choir Member", "b3_d": "Join the EVERS community.", "b4_t": "Cloud Collector", "b4_d": "Save 5 playlists.", "b5_t": "Heaven's Gate", "b5_d": "Help the fandom reach a goal.", "b6_t": "Halo", "b6_d": "Reach the top 100 of the Hall of Halos.", "bd_on": "UNLOCKED", "bd_off": "LOCKED", "ac_eyebrow": "SHOW YOUR WINGS", "ac_title": "Your wings. Your card.", "ac_lead": "Make an Angel Card with your name, your wings and your colour, ready to share with the whole fandom.", "ac_name": "Your name", "ac_color": "Pick a colour"};
+window.__UEN={"nav_news": "News", "nav_guides": "Guides", "dd_features": "Features", "dd_allguides": "All guides", "dd_start": "Getting started", "dd_lbs": "Leaderboards", "dd_fair": "Fair play", "bt_streams": "streams", "bt_note": "Demo values. Live rankings will appear once Country Battles begin.", "ex_soon": "COMING SOON", "sh_create": "CREATE YOUR CARD", "sh_note": "Save as an image or share straight to your favourite apps.", "lbp_title": "Hall of Halos", "lbp_lead": "See which EVERS are shining brightest.", "lbp_t1": "Global", "lbp_t2": "By country", "lbp_t3": "Streaks", "nw_title": "EVANcharts News", "nw_lead": "New features, results of our live streaming events, and everything else fans should know.", "nw_all": "All", "nw_event": "Event results", "nw_feature": "New features", "nw_update": "Updates", "nw_news": "News", "nw_b_event": "EVENT RESULTS", "nw_b_feature": "NEW FEATURE", "nw_b_update": "UPDATE", "nw_b_news": "NEWS", "nw_empty": "Nothing here yet.", "gd_title": "Guides", "gd_lead": "Step-by-step help to stream the right way.", "g1_t": "Getting started", "g1_d": "1) Pick your platform: Spotify, Apple Music or YouTube. 2) Log in with your own account and follow EVAN. 3) Save the featured playlists from the Home page to your library. 4) Come back to EVANcharts to check the goals and the charts.", "g2_t": "Spotify", "g2_d": "Use the official artist page and playlists, keep the sound on and let each song play past 30 seconds so it counts. Follow EVAN and save the songs to your library.", "g3_t": "Apple Music", "g3_d": "Add songs to your library and playlists, play them from start to finish on your own account, and check the charts page to see where EVAN is charting.", "g4_t": "YouTube", "g4_d": "Watch official videos in full on the official channel while logged in, and like and comment. Share the links with friends so more people can enjoy them.", "g5_t": "Leaderboards", "g5_d": "Leaderboards show demo values for now. When the community starts tracking, you will find global, country and streak rankings here.", "g6_t": "Fair play", "g6_d": "Stream only with your own accounts. Bots, fake accounts and VPN farms go against the rules of every platform and can get streams removed.", "demo": "DEMO", "nav_heaven": "Heaven", "nav_halos": "Halos", "dd_wings": "Wings", "dd_clouds": "Clouds", "dd_climb": "Country climb", "dd_wall": "Feather wall", "dd_badges": "Badges", "dd_card": "Angel card", "wg_eyebrow": "RISE TOGETHER", "wg_title": "Every stream grows a feather.", "wg_lead": "Stream on any platform and watch your wings fill in. Each 1,000 streams earns a feather, and every level brings you closer to Heaven.", "wg_try": "Try it: drag to simulate your streams (demo)", "wg_feathers": "feathers", "wg_level": "level", "wg_f1_t": "Feather count", "wg_f1_d": "Your own streams across every platform, turned into feathers.", "wg_f2_t": "Choir ranks", "wg_f2_d": "Compare how each streaming service is doing.", "wg_f3_t": "Sky ranking", "wg_f3_d": "See where you fly among EVERS around the world.", "wg_f4_t": "Daily flight", "wg_f4_d": "Stream every day to keep your wings glowing.", "cl_eyebrow": "DRIFT THROUGH THE SKY", "cl_title": "Find your cloud.", "cl_lead": "Browse official playlists, fan-made mixes and goal playlists from EVERS everywhere. Search by name and keep your favourites close.", "cl_search": "Search playlists…", "cl_all": "All", "cl_off": "Official", "cl_fan": "Fan-made", "cl_goal": "Goal", "cl_songs": "songs", "cl_none": "No clouds found.", "cb_eyebrow": "ONE SKY. MANY FLAGS.", "cb_title": "Climb to Heaven's Gate, together.", "cb_lead": "Countries rise side by side toward a shared streaming goal. It's a friendly climb: every country lifts the whole fandom.", "cb_gate": "Heaven's Gate · 1M", "wl_eyebrow": "LEAVE A FEATHER", "wl_title": "Write a wish for EVAN.", "wl_lead": "Type a short message and watch it float up to the sky as a feather. In this demo, wishes stay on your device.", "wl_next": "Next gathering · demo", "wl_d": "days", "wl_h": "hours", "wl_m": "min", "wl_s": "sec", "wl_ph": "Your wish for EVAN…", "wl_send": "Send a feather", "bd_eyebrow": "COLLECT YOUR HALOS", "bd_title": "Badges worth shining for.", "bd_lead": "Earn badges as you stream, join goals and keep your daily flight going. The unlocked and locked badges below are examples.", "b1_t": "First Feather", "b1_d": "Stream your first EVAN song.", "b2_t": "Seven-Day Flight", "b2_d": "Stream 7 days in a row.", "b3_t": "Choir Member", "b3_d": "Join the EVERS community.", "b4_t": "Cloud Collector", "b4_d": "Save 5 playlists.", "b5_t": "Heaven's Gate", "b5_d": "Help the fandom reach a goal.", "b6_t": "Halo", "b6_d": "Reach the top 100 of the Hall of Halos.", "bd_on": "UNLOCKED", "bd_off": "LOCKED", "ac_eyebrow": "SHOW YOUR WINGS", "ac_title": "Your wings. Your card.", "ac_lead": "Make an Angel Card with your name, your wings and your colour, ready to share with the whole fandom.", "ac_name": "Your name", "ac_color": "Pick a colour"};
 /* ═══ HEAVEN · fase 2 ═══ */
 (function(){
   function UT(k){ var t=(typeof TRANSLATIONS!=='undefined'&&TRANSLATIONS[currentLang])||{}; return t[k]!==undefined?t[k]:(window.__UEN&&window.__UEN[k])||k; }
@@ -4333,6 +4461,54 @@ window.__UEN={"nav_news": "News", "nav_guides": "Guides", "dd_features": "Featur
   var _sl=window.setLang; window.setLang=function(l){ _sl(l); phs(); renderNews(); renderClouds(); renderBadges(); };
   phs(); renderWings(); renderClouds(); buildClimb(); tick(); renderBadges(); initCard(); renderLBP(0); renderNews();
   addWish(WS[0],false); setTimeout(function(){ addWish(WS[1],false); },900);
+})();
+
+</script>
+<script>
+/* ═══ EVERS: conectar ListenBrainz + Salón de Halos con datos reales ═══ */
+(function(){
+  var KEY='evers_me', AVC=['#a78bfa','#f6d58e','#9ecbff','#fb7185','#34d399','#f472b6','#fbbf24','#60a5fa'];
+  function api(){ return (window.EVER_API||'').replace(/\/$/,''); }
+  function el(i){ return document.getElementById(i); }
+  function T(k){ return (window.UT?window.UT(k):k); }
+  function me(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
+  function save(o){ if(o) localStorage.setItem(KEY,JSON.stringify(o)); else localStorage.removeItem(KEY); }
+  function msg(t,ok){ var m=el('lbzMsg'); if(m){ m.textContent=t||''; m.className='lbz-msg'+(ok?' ok':''); } }
+  function post(p,b){ return fetch(api()+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){ return r.json(); }); }
+  function setWings(n){ var r=el('wgRange'); if(!r) return; r.step=1; r.value=Math.min(+r.max||24000,n); r.dispatchEvent(new Event('input')); }
+  function paint(){ var m=me(), f=el('lbzForm'), b=el('lbzMe'); if(!f||!b) return;
+    f.style.display=m?'none':''; b.style.display=m?'':'none';
+    if(m){ el('lbzMeName').textContent=m.display_name||m.username; el('lbzMeStreams').textContent=(m.streams||0).toLocaleString('en-US'); setWings(m.streams||0);
+      var i=el('acIn'); if(i&&!i.value){ i.value=(m.display_name||m.username).slice(0,18); i.dispatchEvent(new Event('input')); } } }
+  window.lbzLink=function(){
+    if(!api()) return msg(T('ln_noapi'));
+    var u=(el('lbzUser').value||'').trim(), c=(el('lbzCountry').value||'').trim();
+    if(!u) return msg(T('ln_need')); if(!el('lbzOk').checked) return msg(T('ln_consent_need'));
+    msg('…'); post('/api/ever/link',{username:u,country:c,consent:true}).then(function(j){
+      if(j.error) return msg(j.error.message);
+      var d=j.data; save({username:d.username,display_name:d.display_name,streams:d.streams,token:d.manage_token}); paint(); msg(T(d.pending?'ln_pending':'ln_ok'),true); loadHalos(0); });
+  };
+  window.lbzRefresh=function(){ var m=me(); if(!m||!api()) return; msg('…');
+    post('/api/ever/refresh',{username:m.username}).then(function(j){ if(j.error) return msg(j.error.message); m.streams=j.data.streams; save(m); paint(); msg(T(j.data.pending?'ln_pending':'ln_ok'),true); }); };
+  window.lbzUnlink=function(){ var m=me(); if(!m) return; if(!confirm(T('ln_confirm'))) return;
+    post('/api/ever/unlink',{username:m.username,manage_token:m.token}).then(function(j){ if(j.error) return msg(j.error.message); save(null); paint(); msg(T('ln_removed'),true); loadHalos(0); }); };
+
+  /* Halos reales (si la API responde y hay EVERS conectados; si no, queda la demo) */
+  var real=false, mode=0;
+  function renderReal(rows,m){ var box=el('lb-full'); if(!box) return; var cty=m===1;
+    function nm(r){ return cty?(r.country||'—'):r.display_name; } function sub(r){ return cty?(r.members+' EVERS'):(r.country||''); }
+    var top=rows.slice(0,3), order=[1,0,2].filter(function(i){ return top[i]; });
+    var pod='<div class="lb-pod">'+order.map(function(i){ var r=top[i]; return '<div class="'+(i===0?'p1':'')+'"><div class="av" style="background:'+AVC[i]+'">'+String(nm(r)).charAt(0).toUpperCase()+'</div><b>'+esc(nm(r))+'</b><small>'+esc(sub(r))+'</small><em>'+Number(r.streams).toLocaleString('en-US')+'</em></div>'; }).join('')+'</div>';
+    box.className='lb-big'; box.innerHTML=pod+rows.slice(3).map(function(r,i){ return '<div class="lb-row"><span class="rk">'+(i+4)+'</span><span class="av" style="background:'+AVC[(i+3)%8]+'">'+String(nm(r)).charAt(0).toUpperCase()+'</span><span class="nm">'+esc(nm(r))+' <span class="ct">· '+esc(sub(r))+'</span></span><em>'+Number(r.streams).toLocaleString('en-US')+'</em></div>'; }).join(''); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function loadHalos(m){ mode=m||0; if(!api()) return Promise.resolve();
+    return fetch(api()+'/api/halos?mode='+(mode===1?'country':'global')).then(function(r){ return r.json(); }).then(function(j){
+      if(j&&j.data&&j.data.length){ real=true; renderReal(j.data,mode); var n=document.querySelector('#leaderboard small.mut'); if(n) n.style.display='none';
+        var st=document.querySelectorAll('#lb-tabs .tab')[2]; if(st) st.style.display='none'; }
+    }).catch(function(){}); }
+  var _lt=window.lbTab; window.lbTab=function(b,i){ if(i===2||!api()) return _lt(b,i); document.querySelectorAll('#lb-tabs .tab').forEach(function(t){ t.classList.remove('active'); }); b.classList.add('active'); loadHalos(i).then(function(){ if(!real) _lt(b,i); }); };
+  var _sp=window.showPage; window.showPage=function(id,e){ _sp(id,e); if(id==='leaderboard') loadHalos(mode); };
+  paint(); var m0=me(); if(m0&&api()) window.lbzRefresh(); loadHalos(0);
 })();
 
 </script>
